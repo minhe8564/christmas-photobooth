@@ -28,6 +28,8 @@ let all = true,
   detector,
   face,
   lastDetection = 0,
+  lastSeen = 0,
+  targetFace,
   timer,
   countdown,
   audio,
@@ -138,7 +140,7 @@ async function loadDetector() {
 function stopCamera() {
   cancel();
   live = false;
-  face = null;
+  targetFace = face = null;
   video.srcObject?.getTracks().forEach((t) => t.stop());
   video.srcObject = null;
   camera.classList.remove("on");
@@ -171,28 +173,26 @@ camera.onclick = async () => {
 };
 window.addEventListener("pagehide", stopCamera);
 function track(now) {
-  if (!live || !detector || now - lastDetection < 70 || video.readyState < 2)
+  if (!live || !detector || now - lastDetection < 48 || video.readyState < 2)
     return;
   lastDetection = now;
   try {
     const detection = detector.detectForVideo(video, now).detections[0];
-    if (!detection) {
-      face = null;
-      return;
-    }
+    if (!detection) return;
+    lastSeen = now;
     const [a, b, n] = detection.keypoints;
     const dx = Math.abs(b.x - a.x) * video.videoWidth,
       dy = (b.y - a.y) * video.videoHeight;
-    const next = {
+    targetFace = {
       x: (1 - n.x) * video.videoWidth,
       y: n.y * video.videoHeight,
       size: Math.hypot(dx, dy) * 2.25,
       angle: -Math.atan2(dy, dx),
     };
-    if (face) for (const k in next) next[k] = 0.6 * next[k] + 0.4 * face[k];
-    face = next;
+    if (!face) face = { ...targetFace };
   } catch (e) {
     console.error(e);
+    targetFace = face = null;
     detector = null;
     message("얼굴 추적이 중단되었습니다.");
   }
@@ -232,6 +232,14 @@ function render(c, id, now, photo = false) {
   c.scale(-1, 1);
   c.drawImage(video, x, y, sw * scale, sh * scale);
   c.restore();
+  // Keep the last pose through short detection gaps, then fade out.
+  if (detector && [0, 1, 2, 6, 7, 8].includes(id)) {
+    if (!face) {
+      c.restore();
+      return;
+    }
+    c.globalAlpha = Math.min(1, Math.max(0, (lastSeen + 360 - now) / 160));
+  }
   const point = face || { x: sw / 2, y: sh * 0.55, size: sh * 0.28, angle: 0 };
   decorate(
     c,
@@ -252,8 +260,17 @@ let last = 0;
 function loop(now) {
   requestAnimationFrame(loop);
   if (now - last < 32) return;
+  const elapsed = now - last;
   last = now;
   track(now);
+  if (now - lastSeen > 360) targetFace = face = null;
+  if (face && targetFace) {
+    for (const key of ["x", "y", "angle", "size"]) {
+      const smoothing = key === "size" ? 85 : 40;
+      face[key] +=
+        (targetFace[key] - face[key]) * (1 - Math.exp(-elapsed / smoothing));
+    }
+  }
   tiles.forEach(({ button, c }, i) => {
     if (
       !button.hidden &&

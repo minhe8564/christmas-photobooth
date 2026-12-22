@@ -1,58 +1,5 @@
-const props = new Image();
-// Coordinates are relative to each 512px cell of the prop sheet.
-const overlays = [];
-const openings = {
-  1: [254, 303, 92, 120],
-  2: [256, 222, 53, 30],
-  5: [234, 225, 98, 96],
-};
-props.onload = () => {
-  for (let i = 0; i < 6; i++) {
-    const canvas = document.createElement("canvas");
-    canvas.width = canvas.height = 256;
-    const ctx = canvas.getContext("2d");
-    ctx.scale(0.5, 0.5);
-    ctx.drawImage(
-      props,
-      (i % 3) * 512,
-      Math.floor(i / 3) * 512,
-      512,
-      512,
-      0,
-      0,
-      512,
-      512,
-    );
-    if (openings[i]) {
-      ctx.globalCompositeOperation = "destination-out";
-      ctx.beginPath();
-      ctx.ellipse(...openings[i], 0, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    // Remove the baked-in candle tips so the flames can be blown out.
-    if (i === 4) ctx.clearRect(0, 0, 512, 96);
-    overlays.push(canvas);
-  }
-};
-props.src = "./props.webp";
+import { costume, shortcake } from "./costumes";
 
-// Each photo occupies a 512px square. Anchor coordinates are in that square.
-function prop(c, index, x, y, size, anchorX = 256, anchorY = 256, crop = 512) {
-  const overlay = overlays[index];
-  if (!overlay) return;
-  const unit = size / 512;
-  c.drawImage(
-    overlay,
-    0,
-    0,
-    overlay.width,
-    (overlay.height * crop) / 512,
-    x - anchorX * unit,
-    y - anchorY * unit,
-    size,
-    crop * unit,
-  );
-}
 function glow(c, x, y, r, color) {
   const light = c.createRadialGradient(x, y, 0, x, y, r);
   light.addColorStop(0, color);
@@ -134,7 +81,7 @@ function cake(c, w, t, lit, preview) {
   c.save();
   c.translate(w / 2, y);
   c.scale(width / 512, height / 512);
-  prop(c, 4, 0, 0, 512);
+  shortcake(c);
   c.restore();
   const flameY = y - (height * 160) / 512;
   const flicker = Math.sin(t * 8) * 0.018 + Math.sin(t * 13) * 0.015;
@@ -186,18 +133,9 @@ export function decorate(c, id, w, t, face, lit) {
     }
   }
   switch (id) {
-    case 0:
-      c.rotate(-0.065);
-      if (preview) prop(c, 0, 0, 0, 202);
-      else prop(c, 0, 3, -49, 184, 296, 373);
-      break;
     case 1:
       if (preview) c.scale(3.3, 3.3);
       nose(c, preview);
-      break;
-    case 2:
-      if (preview) prop(c, 1, 0, 0, 216);
-      else prop(c, 1, 0, -10, 267, 254, 303);
       break;
     case 3:
       lights(c, w, t, face);
@@ -208,19 +146,7 @@ export function decorate(c, id, w, t, face, lit) {
     case 5:
       cake(c, w, t, lit, preview);
       break;
-    case 6:
-      if (preview) prop(c, 2, 0, 0, 190);
-      else prop(c, 2, 0, 20, 161, 256, 222);
-      break;
-    case 7:
-      if (preview) prop(c, 3, 0, 0, 202);
-      else prop(c, 3, 0, -86, 220, 256, 258, 330);
-      break;
-    case 8:
-      if (preview) prop(c, 5, 0, 0, 210);
-      else {
-        c.scale(1, 1.12);
-        prop(c, 5, 0, -9, 264, 234, 225);
-      }
+    default:
+      costume(c, id, preview);
   }
 }
