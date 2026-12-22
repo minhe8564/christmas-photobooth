@@ -1,32 +1,62 @@
 # Christmas Photo Booth
 
-맥북의 Photo Booth 효과 선택 화면을 참고한 한국어 웹 포토부스입니다.
+Preview nine Christmas effects side by side, then capture a single photo, a collage, or a silent video. This browser app has a Korean interface inspired by Photo Booth on macOS.
 
-## 실행
+## Quick start
 
-Node.js 24에서 테스트했습니다.
+Tested with Node.js 24 and npm.
 
 ```sh
+git clone https://github.com/minhe8564/christmas-photobooth.git
+cd christmas-photobooth
 npm ci
 npm run dev
 ```
 
-브라우저에서 터미널에 표시된 localhost 주소를 엽니다. 배포할 때는 `npm run build`로 만든 dist 폴더를 HTTPS로 제공합니다.
+Open the localhost URL printed in your terminal. You can preview the effects before granting camera access.
 
-## 사용법
+## Take your first photo
 
-- 처음에는 효과만 표시됩니다. 카메라가 꺼져 있을 때 셔터를 누르면 카메라를 켭니다. 오른쪽 위 **카메라 켜기**를 누르면 실시간 거울 영상으로 바뀝니다.
-- **산타 모자, 빨간 코, 산타 수염, 루돌프 뿔**은 한 사람의 얼굴을 따라갑니다. 얼굴이 감지되지 않으면 중앙에 표시됩니다.
-- **크리스마스 트리, 크리스마스 조명, 내리는 눈, 눈사람**은 화면에 배치됩니다.
-- **케이크 촛불 불기**를 선택하고 마이크로 불기를 누르세요. 소리 크기로 감지하므로 주변 소음에도 반응합니다. 화면을 눌러도 촛불을 끄거나 다시 켤 수 있습니다.
-- 원하는 효과를 누르면 크게 볼 수 있습니다. 방향키로 전환하고 Esc로 전체 목록에 돌아갑니다.
-- 빨간 버튼이나 스페이스 키로 3초 후 촬영합니다. 다시 누르면 취소됩니다. 전체 화면에서는 9컷 한 장이 저장됩니다.
-- 오른쪽 아래 미리보기를 눌러 파일을 내려받으세요. 보관함은 새로고침하면 비워집니다.
+1. Click the **camera icon** in the upper right and allow camera access. The preview shows a mirrored view.
+2. Click an effect to fill the screen, or keep the grid open to capture all nine effects in one photo.
+3. Click the **red shutter** or press **Space** to start the three-second countdown.
+4. Open the thumbnail in the lower right and download your photo.
 
-카메라 영상, 마이크 소리와 촬영한 사진은 브라우저에서 처리합니다. 앱에 업로드 서버가 없습니다.
+**Download your photos and videos before refreshing or closing the tab.** The gallery only lasts for the current session.
 
-얼굴 감지에는 MediaPipe Tasks Vision과 Google의 [BlazeFace short-range 모델](https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite)을 사용합니다.
+## Capture modes
 
-### 촬영 모드
+The controls appear in the lower left, from left to right.
 
-왼쪽부터 4컷 연속 촬영, 사진, 동영상입니다. 사진 모드에서 효과 목록을 열고 셔터를 누르면 9컷이 한 장에 담깁니다. 나머지 모드는 선택한 효과 하나로 촬영합니다. 동영상은 소리 없이 녹화하며 셔터를 다시 눌러 종료합니다.
+| Mode | How it works | Output |
+| --- | --- | --- |
+| Four shots | Take four photos in sequence with one effect. | 2 × 2 JPEG collage |
+| Photo (default) | Choose one effect or leave the grid open. | Single JPEG or 3 × 3 JPEG collage |
+| Video | Record one effect. Press the shutter again to stop. | Silent WebM or MP4, depending on the browser |
+
+## Effects
+
+- **Face tracking** — Santa hat, red nose, Santa beard, and reindeer antlers follow one face. If the camera loses track, the effect returns to the center.
+- **Scene effects** — Add a Christmas tree, string lights, falling snow, or a snowman.
+- **Candle cake** — Click the cake preview to toggle the flames. To blow them out, enable the microphone and blow toward it. Loud background noise can also trigger the effect.
+
+## Keyboard shortcuts
+
+| Key | Action |
+| --- | --- |
+| Space | Turn on the camera if it is off, start or cancel the countdown, or stop recording |
+| ← / → | Switch to the previous or next effect |
+| Esc | Cancel the countdown or return to the effects grid |
+
+## Privacy
+
+Camera frames, microphone input, and captures stay in the browser. The app uses the microphone only for the candle effect. Face tracking runs locally with MediaPipe Tasks Vision and Google's [BlazeFace short-range model](https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite).
+
+## Production build
+
+```sh
+npm run build
+npm run preview
+```
+
+The preview command serves the built app locally. To deploy, publish the contents of `dist/` over HTTPS so browsers can grant camera and microphone access.
