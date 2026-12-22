@@ -70,8 +70,8 @@ function lights(c, w, t, face) {
     }
     c.restore();
   }
-  strand(0, 0.45, 102, -20, 28, 8, 0);
-  strand(0.62, 1, -18, 76, 24, 7, 2);
+  strand(0, 0.61, 128, -30, 24, 11, 0);
+  strand(0.73, 1, -8, 38, 22, 5, 2);
 }
 // Keep independent trajectories across frames and randomize each new fall.
 const flakes = Array.from({ length: 88 }, () => ({
