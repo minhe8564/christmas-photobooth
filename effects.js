@@ -45,19 +45,20 @@ function lights(c, w, t, face) {
     c.restore();
   }
   const top = preview ? 105 : 0;
-  function strand(left, right, sag, count, phase) {
+  function strand(start, end, left, right, sag, count, phase) {
+    const span = (end - start) * w;
     c.save();
-    c.translate(0, top);
+    c.translate(start * w, top);
     c.beginPath();
     c.moveTo(0, left);
-    c.quadraticCurveTo(w / 2, (left + right) / 2 + 2 * sag, w, right);
+    c.quadraticCurveTo(span / 2, (left + right) / 2 + 2 * sag, span, right);
     c.strokeStyle = "#281d16ab";
     c.lineWidth = 1.6;
     c.stroke();
     c.globalCompositeOperation = "screen";
     for (let i = 0; i < count; i++) {
       const u = (i + 0.5) / count;
-      const x = u * w;
+      const x = u * span;
       const h = left + (right - left) * u + 4 * sag * u * (1 - u) + 5;
       c.globalAlpha = 0.86 + 0.14 * Math.cos(i * 4 + t * 2 + phase);
       glow(c, x, h, 32, "#ffd4428c");
@@ -69,8 +70,8 @@ function lights(c, w, t, face) {
     }
     c.restore();
   }
-  strand(-8, 8, 23, 16, 0);
-  strand(28, 45, 28, 13, 2);
+  strand(0, 0.45, 102, -20, 28, 8, 0);
+  strand(0.62, 1, -18, 76, 24, 7, 2);
 }
 // Keep independent trajectories across frames and randomize each new fall.
 const flakes = Array.from({ length: 88 }, () => ({
