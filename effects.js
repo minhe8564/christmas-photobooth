@@ -12,8 +12,8 @@ function nose(c, preview) {
   // Tint the tip while letting the camera supply the highlights and shadows.
   c.scale(1, 0.79);
   const tint = c.createRadialGradient(0, 0, 0, 0, 0, 10);
-  tint.addColorStop(0, "#cf2227a8");
-  tint.addColorStop(0.55, "#c91f249e");
+  tint.addColorStop(0, "#b41824b0");
+  tint.addColorStop(0.4, "#b20e1e94");
   tint.addColorStop(1, "#d71a2c00");
   c.fillStyle = tint;
   c.fillRect(-10, -10, 20, 20);
@@ -51,9 +51,9 @@ function lights(c, w, t, face) {
       x = u * w,
       h = y(u) + 5;
     c.globalAlpha = 0.86 + 0.14 * Math.cos(i * 4 + t * 2);
-    glow(c, x, h, 32, "#ffa333af");
-    glow(c, x, h, 13, "#ffbd59");
-    c.fillStyle = "#fff7cd";
+    glow(c, x, h, 32, "#ffc7848c");
+    glow(c, x, h, 13, "#ffd494");
+    c.fillStyle = "#fffae6";
     c.beginPath();
     c.ellipse(x, h, 3.6, 5, Math.sin(i), 0, Math.PI * 2);
     c.fill();
@@ -67,7 +67,7 @@ function snow(c, w, t) {
     const radius = 3 + depth ** 2 * 13;
     const flake = c.createRadialGradient(x, y, 0, x, y, radius);
     flake.addColorStop(0, "#ffffff");
-    flake.addColorStop(0.42, "#fffefaed");
+    flake.addColorStop(0.27, "#fffefae2");
     flake.addColorStop(1, "#ffffff00");
     c.globalAlpha = depth > 0.82 ? 0.52 : 0.86;
     c.fillStyle = flake;
@@ -101,14 +101,14 @@ function cake(c, w, t, lit, preview) {
   c.fillRect(0, 0, w, 400);
   if (!lit) return;
   c.globalCompositeOperation = "screen";
-  glow(c, w / 2, flameY, width * (0.53 + flicker), "#ff862a71");
-  for (const x of [-61, 1, 62]) {
+  glow(c, w / 2, flameY, width * (0.53 + flicker), "#ff994a5e");
+  for (const x of [-83, -1, 78]) {
     c.save();
     c.translate(w / 2 + (x * width) / 512, flameY);
     const scale = height / 512;
     c.scale(scale, scale);
     c.rotate(0.12 * Math.sin(t * 9 + x));
-    glow(c, 0, -17, 98, "#ff9102db");
+    glow(c, 0, -17, 98, "#ffac46cf");
     c.fillStyle = "#ffb62b";
     c.beginPath();
     c.moveTo(0, 0);
