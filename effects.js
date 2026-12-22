@@ -2,9 +2,9 @@ const props = new Image();
 // Coordinates are relative to each 512px cell of the prop sheet.
 const overlays = [];
 const openings = {
-  1: [256, 303, 96, 118],
-  2: [259, 218, 52, 30],
-  5: [238, 224, 94, 93],
+  1: [254, 303, 92, 120],
+  2: [256, 222, 53, 30],
+  5: [234, 225, 98, 96],
 };
 props.onload = () => {
   for (let i = 0; i < 6; i++) {
@@ -60,18 +60,20 @@ function glow(c, x, y, r, color) {
   c.fillStyle = light;
   c.fillRect(x - r, y - r, 2 * r, 2 * r);
 }
-function nose(c) {
+function nose(c, preview) {
   c.save();
-  c.scale(1, 0.91);
-  const red = c.createRadialGradient(-6, -7, 0, -2, -2, 16);
-  red.addColorStop(0, "#ff817a");
-  red.addColorStop(0.2, "#ef5149");
-  red.addColorStop(0.65, "#d22e34");
-  red.addColorStop(1, "#a91b25");
-  c.fillStyle = red;
-  c.beginPath();
-  c.arc(0, 0, 13.5, 0, 2 * Math.PI);
-  c.fill();
+  // Tint the tip while letting the camera supply the highlights and shadows.
+  c.scale(1, 0.79);
+  const tint = c.createRadialGradient(0, 0, 0, 0, 0, 10);
+  tint.addColorStop(0, "#cf2227a8");
+  tint.addColorStop(0.55, "#c91f249e");
+  tint.addColorStop(1, "#d71a2c00");
+  c.fillStyle = tint;
+  c.fillRect(-10, -10, 20, 20);
+  if (!preview) {
+    c.globalCompositeOperation = "color";
+    glow(c, 0, 0, 11, "#cc142394");
+  }
   c.restore();
 }
 function lights(c, w, t, face) {
@@ -191,11 +193,11 @@ export function decorate(c, id, w, t, face, lit) {
       break;
     case 1:
       if (preview) c.scale(3.3, 3.3);
-      nose(c);
+      nose(c, preview);
       break;
     case 2:
       if (preview) prop(c, 1, 0, 0, 216);
-      else prop(c, 1, 0, -10, 261, 256, 303);
+      else prop(c, 1, 0, -10, 267, 254, 303);
       break;
     case 3:
       lights(c, w, t, face);
@@ -208,7 +210,7 @@ export function decorate(c, id, w, t, face, lit) {
       break;
     case 6:
       if (preview) prop(c, 2, 0, 0, 190);
-      else prop(c, 2, 0, 20, 164, 259, 218);
+      else prop(c, 2, 0, 20, 161, 256, 222);
       break;
     case 7:
       if (preview) prop(c, 3, 0, 0, 202);
@@ -218,7 +220,7 @@ export function decorate(c, id, w, t, face, lit) {
       if (preview) prop(c, 5, 0, 0, 210);
       else {
         c.scale(1, 1.12);
-        prop(c, 5, 0, -9, 268, 238, 224);
+        prop(c, 5, 0, -9, 264, 234, 225);
       }
   }
 }
