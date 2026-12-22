@@ -29,7 +29,6 @@ function nose(c, preview) {
   c.fill();
 }
 function lights(c, w, t, face) {
-  const preview = !face;
   if (face) {
     const { x, y, size } = face;
     const falloff = c.createRadialGradient(x, y, size * 0.44, x, y, size * 2.6);
@@ -44,42 +43,42 @@ function lights(c, w, t, face) {
     glow(c, x + size * 0.44, y - size * 0.12, size * 0.6, "#ffd16f3b");
     c.restore();
   }
-  function strand(start, end, left, right, sag, count, phase) {
-    const span = (end - start) * w;
+  function strand(position, length, count, phase, soft = false) {
+    const x = w * position;
+    const bend = 5 * Math.sin(phase);
     c.save();
-    c.translate(start * w, preview ? 100 : 0);
     c.beginPath();
-    c.moveTo(0, left);
-    c.quadraticCurveTo(span / 2, (left + right) / 2 + 2 * sag, span, right);
-    c.strokeStyle = "#31251999";
-    c.lineWidth = 1.2;
+    c.moveTo(x, 0);
+    c.quadraticCurveTo(x + bend * 2, length / 2, x, length);
+    c.strokeStyle = soft ? "#ffda841a" : "#cd9f5d66";
+    c.lineWidth = 0.85;
     c.stroke();
-    for (let i = 0; i < count; i++) {
-      const seed = i * 4 + phase;
-      const u = (i + 0.5) / count;
-      const x = u * span;
-      const y = left + (right - left) * u + 4 * sag * u * (1 - u);
-      const drop = 7 + 3 * Math.sin(seed);
-      c.fillStyle = "#463222cc";
-      c.fillRect(x - 0.7, y, 1.4, drop);
-      c.fillRect(x - 1.8, y + drop - 3, 3.6, 3);
-      c.save();
-      c.translate(x, y + drop + 3);
-      c.globalCompositeOperation = "screen";
-      c.globalAlpha = 0.88 + 0.12 * Math.cos(seed + t * 1.6);
-      glow(c, 0, 0, 25, "#ffac486e");
-      glow(c, 0, 0, 10, "#ffce77");
-      c.fillStyle = i % 3 === 0 ? "#ffe3a1" : "#fff9dd";
+    c.globalCompositeOperation = "screen";
+    for (let i = 1; i <= count; i++) {
+      const seed = phase + i * 2.4;
+      const u = (i === count ? i : i + 0.18 * Math.cos(seed)) / count;
+      const px = x + 4 * bend * u * (1 - u);
+      const py = length * u;
+      const pulse = 0.8 + 0.2 * Math.sin(seed + t * 1.4);
+      const radius = (soft ? 6 : 2.4) * (1 + 0.24 * Math.sin(seed));
+      c.globalAlpha = pulse * (soft ? 0.42 : 1);
+      glow(c, px, py, radius * 6, "#ff9c3866");
+      glow(c, px, py, radius * 2.8, "#ffbf5cbf");
+      c.fillStyle = soft ? "#ffda8599" : "#fff4cd";
       c.beginPath();
-      c.ellipse(0, 0, 2.7, 4.2, 0, 0, Math.PI * 2);
+      c.arc(px, py, radius, 0, Math.PI * 2);
       c.fill();
-      c.restore();
     }
     c.restore();
   }
-  strand(0, 0.22, 89, -12, 33, 6, 0);
-  strand(0.29, 0.74, -9, -6, 42, 10, 2);
-  strand(0.81, 1, -10, 70, 38, 5, 4);
+  strand(0.035, 375, 10, 1, true);
+  strand(0.083, 260, 9, 4);
+  strand(0.145, 105, 3, 2, true);
+  strand(0.197, 154, 6, 5);
+  strand(0.82, 96, 4, 1);
+  strand(0.875, 218, 6, 3, true);
+  strand(0.92, 342, 11, 6);
+  strand(0.976, 280, 7, 2, true);
 }
 // Keep independent trajectories across frames and randomize each new fall.
 const flakes = Array.from({ length: 88 }, () => ({
