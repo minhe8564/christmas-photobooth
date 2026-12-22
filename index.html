@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ko">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Christmas Photo Booth</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="./style.css" />
+  <header>
+    <div class="dots"><i></i><i></i><i></i></div>
+    <strong>Photo Booth</strong>
+    <button id="camera">
+      <svg viewBox="0 0 24 24">
+        <rect x="2" y="6" width="14" height="12" rx="3" />
+        <path d="M16 10l6-4v12l-6-4" /></svg
+      ><span>카메라 켜기</span>
+    </button>
+  </header>
+  <main>
+    <section></section>
+    <div id="cake" hidden>
+      <button id="mic">마이크로 불기</button
+      ><button id="flame">촛불 끄기</button>
+    </div>
+    <output></output>
+  </main>
+  <footer>
+    <div class="modes">
+      <button id="grid" title="효과 모아보기">
+        <svg viewBox="0 0 18 18">
+          <path
+            stroke-width="4"
+            stroke-dasharray="4 2"
+            d="M1 3h16M1 9h16M1 15h16"
+          />
+        </svg>
+      </button>
+      <button id="single" title="한 장 보기">
+        <svg viewBox="0 0 20 20">
+          <rect x="2" y="4" width="16" height="12" rx="2" />
+        </svg>
+      </button>
+    </div>
+    <button id="snap" title="사진 촬영 (스페이스)">
+      <svg viewBox="0 0 28 24">
+        <path
+          fill="white"
+          stroke="none"
+          fill-rule="evenodd"
+          d="M2 7Q2 5 4 5H8L10 2H18L20 5H24Q26 5 26 7V19Q26 21 24 21H4Q2 21 2 19ZM20 13A6 6 0 1 0 8 13A6 6 0 1 0 20 13M18 13A4 4 0 1 1 10 13A4 4 0 1 1 18 13"
+        />
+      </svg>
+    </button>
+    <div class="right">
+      <button id="album" title="촬영한 사진">
+        <svg viewBox="0 0 24 24">
+          <rect x="6" y="3" width="16" height="15" rx="2" />
+          <path d="M2 7v11q0 4 4 4h12M6 15l5-5 4 4 3-3 4 4" />
+          <circle cx="17" cy="7" r="1" />
+        </svg></button
+      ><button id="effects">효과</button>
+    </div>
+  </footer>
+  <dialog>
+    <div><b>촬영한 사진</b><button id="close">닫기</button></div>
+    <article></article>
+  </dialog>
+  <video muted playsinline hidden></video>
+  <script type="module" src="./main.js"></script>
+</html>
