@@ -43,42 +43,33 @@ function lights(c, w, t, face) {
     glow(c, x + size * 0.44, y - size * 0.12, size * 0.6, "#ffd16f3b");
     c.restore();
   }
-  function strand(position, length, count, phase, soft = false) {
-    const x = w * position;
-    const bend = 5 * Math.sin(phase);
-    c.save();
-    c.beginPath();
-    c.moveTo(x, 0);
-    c.quadraticCurveTo(x + bend * 2, length / 2, x, length);
-    c.strokeStyle = soft ? "#ffda841a" : "#cd9f5d66";
-    c.lineWidth = 0.85;
-    c.stroke();
-    c.globalCompositeOperation = "screen";
-    for (let i = 1; i <= count; i++) {
-      const seed = phase + i * 2.4;
-      const u = (i === count ? i : i + 0.18 * Math.cos(seed)) / count;
-      const px = x + 4 * bend * u * (1 - u);
-      const py = length * u;
-      const pulse = 0.8 + 0.2 * Math.sin(seed + t * 1.4);
-      const radius = (soft ? 6 : 2.4) * (1 + 0.24 * Math.sin(seed));
-      c.globalAlpha = pulse * (soft ? 0.42 : 1);
-      glow(c, px, py, radius * 6, "#ff9c3866");
-      glow(c, px, py, radius * 2.8, "#ffbf5cbf");
-      c.fillStyle = soft ? "#ffda8599" : "#fff4cd";
-      c.beginPath();
-      c.arc(px, py, radius, 0, Math.PI * 2);
-      c.fill();
+  // Keep the out-of-focus bulbs at fixed positions as their brightness changes.
+  const colors = ["#ffc36b", "#ff7154", "#ffd48a", "#ffbd54", "#59d7ac"];
+  function strand(start, end, left, right, sag, count, radius) {
+    for (let i = 0; i < count; i++) {
+      const seed = i * 2.37 + left;
+      const u = (i + 0.5 + 0.12 * Math.sin(seed)) / count;
+      const x = w * (start + (end - start) * u);
+      const y =
+        left + (right - left) * u + 4 * sag * u * (1 - u) + 14 * Math.cos(seed);
+      const r = radius * (1 + 0.26 * Math.sin(seed * 3));
+      const color = colors[i % colors.length];
+      c.globalAlpha = 0.58 + 0.06 * Math.sin(seed + t * 1.7);
+      glow(c, x, y, r * 3, color + "88");
+      glow(c, x, y, r * 2.5, color);
+      const bulb = c.createRadialGradient(x, y, 0, x, y, r * 1.15);
+      bulb.addColorStop(0, color + "a0");
+      bulb.addColorStop(0.78, color + "ba");
+      bulb.addColorStop(1, color + "00");
+      c.fillStyle = bulb;
+      c.fillRect(x - r * 1.2, y - r * 1.2, r * 2.4, r * 2.4);
     }
-    c.restore();
   }
-  strand(0.035, 375, 10, 1, true);
-  strand(0.083, 260, 9, 4);
-  strand(0.145, 105, 3, 2, true);
-  strand(0.197, 154, 6, 5);
-  strand(0.82, 96, 4, 1);
-  strand(0.875, 218, 6, 3, true);
-  strand(0.92, 342, 11, 6);
-  strand(0.976, 280, 7, 2, true);
+  c.save();
+  c.globalCompositeOperation = "screen";
+  strand(0, 0.61, 118, -44, 13, 10, 11);
+  strand(0.56, 1, 430, 300, 18, 8, 16);
+  c.restore();
 }
 // Keep independent trajectories across frames and randomize each new fall.
 const flakes = Array.from({ length: 88 }, () => ({
