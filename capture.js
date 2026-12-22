@@ -100,8 +100,8 @@ export function createCapture({
     const count = mode === "four" ? 2 : isGrid() ? 3 : 1;
     const result = document.createElement("canvas");
     const { width, height } = canvas;
-    result.width = width * count + 4 * (count - 1);
-    result.height = height * count + 4 * (count - 1);
+    result.width = width * count;
+    result.height = height * count;
     const ctx = result.getContext("2d");
     const flash = () =>
       document
@@ -112,8 +112,8 @@ export function createCapture({
       const source = count === 3 ? tiles[i].c.canvas : canvas;
       ctx.drawImage(
         source,
-        (i % count) * (width + 4),
-        Math.floor(i / count) * (height + 4),
+        (i % count) * width,
+        Math.floor(i / count) * height,
         width,
         height,
       );

@@ -35,8 +35,8 @@ let all = true,
 const tiles = names.map((name, i) => {
   const button = document.createElement("button");
   button.className =
-    "relative isolate size-full overflow-hidden bg-radial from-[#343437] to-[#19191b] hover:inset-ring-2 hover:inset-ring-white group-[.one]:hover:inset-ring-0";
-  button.innerHTML = `<canvas class="absolute inset-0 -z-10 size-full"></canvas><span class="absolute inset-x-0 bottom-0 bg-linear-to-b from-transparent to-black/40 pt-6 pb-2.5 text-[clamp(12px,1.05vw,15px)] max-sm:text-[11px] font-medium text-shadow-md group-[.one]:hidden">${name}</span>`;
+    "relative isolate size-full overflow-hidden bg-radial from-[#343437] to-[#19191b]";
+  button.innerHTML = `<canvas class="absolute inset-0 -z-10 size-full"></canvas><span class="absolute inset-x-0 bottom-0 pt-6 pb-2.5 text-[clamp(12px,1.05vw,15px)] max-sm:text-[11px] font-medium text-shadow-md group-[.one]:hidden">${name}</span>`;
   button.title = name;
   button.onclick = () => {
     if (all) show(false, i);
@@ -218,24 +218,7 @@ function render(c, id, now, photo = false) {
   c.scale(wScale, wScale);
   if (!live) {
     c.clearRect(0, 0, w, 400);
-    // Center the individual decorations while the camera is off.
-    const offsets = { 0: 345, 1: 202, 6: 119, 7: 274 };
-    if (id === 8) c.translate(-w * 0.3, -127);
-    if (id === 5) c.translate(0, -105);
-    if (id === 3) c.translate(0, 98);
-    decorate(
-      c,
-      id,
-      w,
-      now / 1000,
-      {
-        x: w / 2,
-        y: offsets[id] ?? 200,
-        size: Math.min(148, w * 0.42),
-        angle: 0,
-      },
-      lit,
-    );
+    decorate(c, id, w, now / 1000, null, lit);
     c.restore();
     return;
   }
