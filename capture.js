@@ -1,6 +1,8 @@
-// Capture the same canvas the user sees, without labels or controls.
+// Render each shot at camera resolution, without labels or controls.
 export function createCapture({
   tiles,
+  captureSize,
+  drawFrame,
   getCurrent,
   isGrid,
   album,
@@ -73,10 +75,19 @@ export function createCapture({
     if (mode === "movie") {
       if (!canvas.captureStream || !window.MediaRecorder)
         return message("이 브라우저에서는 동영상 녹화를 지원하지 않습니다.");
+      const { width, height } = captureSize(canvas, 1);
+      canvas.width = width;
+      canvas.height = height;
+      drawFrame(tiles[getCurrent()].c, getCurrent(), performance.now());
       const stream = canvas.captureStream(30);
       const chunks = [];
       try {
-        recorder = new MediaRecorder(stream);
+        recorder = new MediaRecorder(stream, {
+          videoBitsPerSecond: Math.min(
+            40000000,
+            Math.max(6000000, width * height * 6),
+          ),
+        });
         recorder.ondataavailable = (e) => chunks.push(e.data);
         recorder.onstop = () => {
           stream.getTracks().forEach((t) => t.stop());
@@ -99,7 +110,12 @@ export function createCapture({
     }
     const count = mode === "four" ? 2 : isGrid() ? 3 : 1;
     const result = document.createElement("canvas");
-    const { width, height } = canvas;
+    const { width, height } = captureSize(canvas, count);
+    const shot = document.createElement("canvas");
+    shot.width = width;
+    shot.height = height;
+    const shotContext = shot.getContext("2d", { alpha: false });
+    const shutterTime = performance.now();
     result.width = width * count;
     result.height = height * count;
     const ctx = result.getContext("2d");
@@ -109,20 +125,19 @@ export function createCapture({
         .animate([{ opacity: 0.1 }, { opacity: 1 }], { duration: 180 });
     let i = 0;
     function frame() {
-      const source = count === 3 ? tiles[i].c.canvas : canvas;
-      ctx.drawImage(
-        source,
-        (i % count) * width,
-        Math.floor(i / count) * height,
-        width,
-        height,
+      const effect = count === 3 ? i : getCurrent();
+      drawFrame(
+        shotContext,
+        effect,
+        count === 2 ? performance.now() : shutterTime,
       );
+      ctx.drawImage(shot, (i % count) * width, Math.floor(i / count) * height);
       i++;
       if (count === 2) flash();
       if (i === count * count) {
         clearInterval(interval);
         interval = null;
-        result.toBlob((blob) => save(blob), "image/jpeg", 0.94);
+        result.toBlob((blob) => save(blob), "image/jpeg", 0.98);
       }
     }
     if (count === 2) {
@@ -148,6 +163,9 @@ export function createCapture({
   return {
     take,
     stop,
+    get recording() {
+      return recorder?.state === "recording";
+    },
     get mode() {
       return mode;
     },

@@ -34,6 +34,10 @@ The controls appear in the lower left, from left to right.
 | Photo (default) | Choose one effect or leave the grid open. | Single JPEG or 3 × 3 JPEG collage |
 | Video | Record one effect. Press the shutter again to stop. | Silent WebM or MP4, depending on the browser |
 
+### Image quality
+
+The app requests up to 4K at 30 fps. Photos and videos use the camera feed at the available resolution and match the preview crop. A smaller window does not reduce export resolution at the same aspect ratio. Collages are capped at 16 megapixels to limit memory use. Actual video quality depends on your camera and browser.
+
 ## Effects
 
 The browser draws the effects directly on the live camera feed using Canvas 2D.

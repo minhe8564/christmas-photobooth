@@ -153,8 +153,9 @@ camera.onclick = async () => {
   try {
     video.srcObject = await navigator.mediaDevices.getUserMedia({
       video: {
-        width: { ideal: 1920 },
-        height: { ideal: 1080 },
+        width: { ideal: 3840 },
+        height: { ideal: 2160 },
+        frameRate: { ideal: 30 },
         facingMode: "user",
       },
     });
@@ -197,25 +198,69 @@ function track(now) {
     message("얼굴 추적이 중단되었습니다.");
   }
 }
-function render(c, id, now, photo = false) {
-  const canvas = c.canvas;
+// Preserve the visible crop while keeping exported pixels independent of window size.
+function captureSize(canvas, count) {
   const ratio = canvas.clientWidth / canvas.clientHeight;
-  if (!Number.isFinite(ratio) || !ratio) return;
-  const H = photo
-      ? 1080
-      : Math.min(
-          all ? 540 : 1080,
-          Math.round(canvas.clientHeight * devicePixelRatio),
-        ),
-    W = Math.round(H * ratio);
-  if (canvas.width !== W || canvas.height !== H) {
-    canvas.width = W;
-    canvas.height = H;
+  // Stay under 16 megapixels for the full collage on constrained browsers.
+  const height = Math.min(
+    video.videoHeight,
+    video.videoWidth / ratio,
+    2160,
+    3840 / ratio,
+    Math.sqrt(16000000 / ratio) / count,
+  );
+  return {
+    width: 2 * Math.floor((height * ratio) / 2),
+    height: 2 * Math.floor(height / 2),
+  };
+}
+
+function render(c, id, now) {
+  const canvas = c.canvas;
+  if (!capture.recording) {
+    const density = Math.max(1.5, devicePixelRatio);
+    const height = Math.min(
+      all ? 720 : 2160,
+      Math.round(canvas.clientHeight * density),
+    );
+    const width = Math.round(
+      (height * canvas.clientWidth) / canvas.clientHeight,
+    );
+    if (!width || !height) return;
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
+    }
   }
-  const w = 400 * ratio;
-  const wScale = H / 400;
+  drawFrame(c, id, now);
+}
+
+// Share the camera pass across all nine effects, including the shutter frame.
+const gridBase = document.createElement("canvas");
+const gridContext = gridBase.getContext("2d", { alpha: false });
+let gridTime = -1;
+function drawCamera(c, width, height, scale) {
   c.save();
-  c.scale(wScale, wScale);
+  c.setTransform(
+    -scale,
+    0,
+    0,
+    scale,
+    (width + video.videoWidth * scale) / 2,
+    (height - video.videoHeight * scale) / 2,
+  );
+  c.imageSmoothingQuality = "high";
+  c.filter = "contrast(104%) saturate(105%)";
+  c.drawImage(video, 0, 0);
+  c.restore();
+}
+
+function drawFrame(c, id, now) {
+  const { width, height } = c.canvas;
+  const w = (400 * width) / height;
+  c.save();
+  c.scale(height / 400, height / 400);
+  c.imageSmoothingQuality = "high";
   if (!live) {
     c.clearRect(0, 0, w, 400);
     decorate(c, id, w, now / 1000, null, lit);
@@ -227,11 +272,22 @@ function render(c, id, now, photo = false) {
   const scale = Math.max(400 / sh, w / sw);
   const x = (w - sw * scale) / 2,
     y = (400 - sh * scale) / 2;
-  c.save();
-  c.translate(w, 0);
-  c.scale(-1, 1);
-  c.drawImage(video, x, y, sw * scale, sh * scale);
-  c.restore();
+  const pixelScale = (scale * height) / 400;
+  if (all) {
+    if (
+      gridTime !== now ||
+      gridBase.width !== width ||
+      gridBase.height !== height
+    ) {
+      if (gridBase.width !== width) gridBase.width = width;
+      if (gridBase.height !== height) gridBase.height = height;
+      drawCamera(gridContext, width, height, pixelScale);
+      gridTime = now;
+    }
+    c.drawImage(gridBase, 0, 0, w, 400);
+  } else {
+    drawCamera(c, width, height, pixelScale);
+  }
   // Keep the last pose through short detection gaps, then fade out.
   if (detector && [0, 1, 2, 6, 7, 8].includes(id)) {
     if (!face) {
@@ -282,6 +338,8 @@ function loop(now) {
 }
 let lastStatic = -Infinity;
 const capture = createCapture({
+  captureSize,
+  drawFrame,
   tiles,
   getCurrent: () => current,
   isGrid: () => all,
@@ -314,8 +372,6 @@ function shoot() {
       return;
     }
     cancel();
-    const now = performance.now();
-    if (!all) render(tiles[current].c, current, now, capture.mode !== "movie");
     capture.take();
   }, 1000);
 }
