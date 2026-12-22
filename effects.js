@@ -44,33 +44,42 @@ function lights(c, w, t, face) {
     glow(c, x + size * 0.44, y - size * 0.12, size * 0.6, "#ffd16f3b");
     c.restore();
   }
-  const top = preview ? 105 : 0;
-  function strand(left, right, sag, count, phase) {
+  function strand(start, end, left, right, sag, count, phase) {
+    const span = (end - start) * w;
     c.save();
-    c.translate(0, top);
+    c.translate(start * w, preview ? 100 : 0);
     c.beginPath();
     c.moveTo(0, left);
-    c.quadraticCurveTo(w / 2, (left + right) / 2 + 2 * sag, w, right);
-    c.strokeStyle = "#281d16ab";
-    c.lineWidth = 1.6;
+    c.quadraticCurveTo(span / 2, (left + right) / 2 + 2 * sag, span, right);
+    c.strokeStyle = "#31251999";
+    c.lineWidth = 1.2;
     c.stroke();
-    c.globalCompositeOperation = "screen";
     for (let i = 0; i < count; i++) {
+      const seed = i * 4 + phase;
       const u = (i + 0.5) / count;
-      const x = u * w;
-      const h = left + (right - left) * u + 4 * sag * u * (1 - u) + 5;
-      c.globalAlpha = 0.86 + 0.14 * Math.cos(i * 4 + t * 2 + phase);
-      glow(c, x, h, 32, "#ffc7848c");
-      glow(c, x, h, 13, "#ffd494");
-      c.fillStyle = "#fffae6";
+      const x = u * span;
+      const y = left + (right - left) * u + 4 * sag * u * (1 - u);
+      const drop = 7 + 3 * Math.sin(seed);
+      c.fillStyle = "#463222cc";
+      c.fillRect(x - 0.7, y, 1.4, drop);
+      c.fillRect(x - 1.8, y + drop - 3, 3.6, 3);
+      c.save();
+      c.translate(x, y + drop + 3);
+      c.globalCompositeOperation = "screen";
+      c.globalAlpha = 0.88 + 0.12 * Math.cos(seed + t * 1.6);
+      glow(c, 0, 0, 25, "#ffac486e");
+      glow(c, 0, 0, 10, "#ffce77");
+      c.fillStyle = i % 3 === 0 ? "#ffe3a1" : "#fff9dd";
       c.beginPath();
-      c.ellipse(x, h, 3.6, 5, Math.sin(i + phase), 0, Math.PI * 2);
+      c.ellipse(0, 0, 2.7, 4.2, 0, 0, Math.PI * 2);
       c.fill();
+      c.restore();
     }
     c.restore();
   }
-  strand(-12, 61, 31, 16, 0);
-  strand(82, -18, 20, 15, 2);
+  strand(0, 0.22, 89, -12, 33, 6, 0);
+  strand(0.29, 0.74, -9, -6, 42, 10, 2);
+  strand(0.81, 1, -10, 70, 38, 5, 4);
 }
 // Keep independent trajectories across frames and randomize each new fall.
 const flakes = Array.from({ length: 88 }, () => ({
