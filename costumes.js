@@ -51,8 +51,14 @@ source.onload = () => {
     ctx.drawImage(beard, 1024, 0, 512, 512);
     ctx.save();
     ctx.globalCompositeOperation = "destination-out";
+    ctx.filter = "blur(4px)";
     ctx.beginPath();
-    ctx.ellipse(1280, 149, 68, 25, 0, 0, Math.PI * 2);
+    // Follow the curve of a smile, leaving room for both corners.
+    ctx.moveTo(1164, 133);
+    ctx.bezierCurveTo(1194, 126, 1232, 111, 1280, 114);
+    ctx.bezierCurveTo(1328, 111, 1366, 126, 1396, 133);
+    ctx.bezierCurveTo(1362, 223, 1198, 223, 1164, 133);
+    ctx.closePath();
     ctx.fill();
     ctx.restore();
   };
