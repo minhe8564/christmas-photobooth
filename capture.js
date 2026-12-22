@@ -15,7 +15,6 @@ export function createCapture({
   function select(button) {
     mode = button.id;
     modes.forEach((b) => {
-      b.classList.toggle("active", b === button);
       b.setAttribute("aria-pressed", b === button);
     });
     snap.classList.toggle("video", mode === "movie");
@@ -32,19 +31,23 @@ export function createCapture({
   function update() {
     const first = gallery.querySelector("img,video");
     album.hidden = !first;
-    album.style.backgroundImage =
-      first?.tagName === "IMG" ? "url(" + first.src + ")" : "";
-    album.textContent = first?.tagName === "VIDEO" ? "▶" : "";
+    if (first?.tagName === "IMG") {
+      const thumbnail = first.cloneNode();
+      thumbnail.className = "size-full object-cover";
+      album.replaceChildren(thumbnail);
+    } else album.textContent = first ? "▶" : "";
     if (!first) gallery.closest("dialog").close();
   }
   function save(blob, video = false) {
     if (!blob) return message("저장에 실패했습니다.");
     const item = document.createElement("div");
-    item.style.display = "block";
+
     const media = document.createElement(video ? "video" : "img");
+    media.className = "mt-4 mb-1.5 w-full rounded-md";
     media.src = URL.createObjectURL(blob);
     if (video) media.controls = true;
     const controls = document.createElement("div");
+    controls.className = "flex justify-between items-center";
     const link = document.createElement("a");
     link.href = media.src;
     link.download =

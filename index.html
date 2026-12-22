@@ -4,66 +4,134 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Christmas Photo Booth</title>
   <link rel="icon" href="data:," />
-  <link rel="stylesheet" href="./style.css" />
-  <header>
-    <div class="dots"><i></i><i></i><i></i></div>
-    <strong>Photo Booth</strong>
-    <button id="camera">
-      <svg viewBox="0 0 24 24">
-        <rect x="2" y="6" width="14" height="12" rx="3" />
-        <path d="M16 10l6-4v12l-6-4" /></svg
-      ><span>카메라 켜기</span>
-    </button>
-  </header>
-  <main>
-    <section></section>
-    <div id="cake" hidden>
-      <button id="mic">마이크로 불기</button
-      ><button id="flame">촛불 끄기</button>
-    </div>
-    <output></output>
-  </main>
-  <footer>
-    <div class="modes">
-      <button id="four" title="사진 4장 연속 촬영">
-        <svg viewBox="0 0 20 16">
-          <path d="M0 0h9v7H0zM11 0h9v7h-9zM0 9h9v7H0zM11 9h9v7h-9z" />
+  <link rel="stylesheet" href="./tailwind.css" />
+  <body
+    class="grid h-dvh grid-rows-[38px_1fr_68px] bg-[#101011] text-sm text-white scheme-dark [&_button]:cursor-pointer [&_button]:active:brightness-80"
+  >
+    <header
+      class="grid grid-cols-[1fr_auto_1fr] items-center text-[#eee] border-t border-white/10 max-sm:px-2 bg-[#282829] px-[18px]"
+    >
+      <div
+        class="flex gap-2 max-sm:gap-1 [&_i]:rounded-full [&_i]:size-3 max-sm:[&_i]:size-2.5"
+      >
+        <i class="bg-[#ff5f57]"></i><i class="bg-[#febc2e]"></i
+        ><i class="bg-[#28c840]"></i>
+      </div>
+      <strong>Photo Booth</strong>
+      <button
+        id="camera"
+        class="flex items-center justify-self-end gap-1.5 rounded-md px-3 max-sm:px-1 h-6 text-xs font-medium hover:bg-white/10 [&.on_svg]:text-green-400"
+      >
+        <svg
+          class="size-[18px] stroke-current stroke-2 fill-none"
+          viewBox="0 0 24 24"
+        >
+          <rect x="2" y="6" width="14" height="12" rx="3" />
+          <path d="M16 10l6-4v12l-6-4" /></svg
+        ><span>카메라 켜기</span>
+      </button>
+    </header>
+    <main
+      class="relative grid min-h-0 place-items-center [container-type:size]"
+    >
+      <section
+        class="group absolute w-[min(100%,215cqh)] h-[min(100%,86cqw)] max-sm:h-[min(100%,150cqw)] grid grid-cols-3 grid-rows-3 gap-0.5 p-0.5 [&.one]:block"
+      ></section>
+      <div
+        id="cake"
+        class="absolute top-3 flex gap-2 text-[13px] [&_button]:rounded-full [&_button]:bg-black/75 [&_button]:px-3 [&_button]:py-1.5"
+        hidden
+      >
+        <button id="mic">마이크로 불기</button
+        ><button id="flame">촛불 끄기</button>
+      </div>
+      <output
+        class="absolute pointer-events-none rounded-full bg-black/75 px-5 py-3 text-center empty:hidden data-count:bg-transparent data-count:text-[110px] data-count:font-bold data-count:drop-shadow-lg"
+      ></output>
+    </main>
+    <footer
+      class="grid grid-cols-[1fr_auto_1fr] items-center text-[#eee] border-t border-white/10 max-sm:px-2 bg-[#202020] px-3.5 text-[13px] font-medium"
+    >
+      <div
+        class="modes flex justify-self-start bg-[#454545] rounded-md p-px [&_svg]:w-4 [&_svg]:h-3.5 [&_svg]:fill-current"
+      >
+        <button
+          id="four"
+          class="grid place-items-center rounded-[5px] h-6 w-9 max-[420px]:w-7 hover:bg-white/10 aria-pressed:bg-[#777] aria-pressed:shadow-sm"
+          title="사진 4장 연속 촬영"
+        >
+          <svg viewBox="0 0 20 16">
+            <path d="M0 0h9v7H0zM11 0h9v7h-9zM0 9h9v7H0zM11 9h9v7h-9z" />
+          </svg>
+        </button>
+        <button
+          id="single"
+          class="grid place-items-center rounded-[5px] h-6 w-9 max-[420px]:w-7 hover:bg-white/10 aria-pressed:bg-[#777] aria-pressed:shadow-sm"
+          title="사진 촬영"
+        >
+          <svg viewBox="0 0 20 16"><rect width="20" height="16" rx="2" /></svg>
+        </button>
+        <button
+          id="movie"
+          class="grid place-items-center rounded-[5px] h-6 w-9 max-[420px]:w-7 hover:bg-white/10 aria-pressed:bg-[#777] aria-pressed:shadow-sm"
+          title="동영상 녹화"
+        >
+          <svg viewBox="0 0 20 16">
+            <rect y="1" width="14" height="14" rx="2" />
+            <path d="M15.5 5L20 2V14L15.5 11Z" />
+          </svg>
+        </button>
+      </div>
+      <button
+        id="snap"
+        class="group size-[51px] rounded-full bg-[#ff3b30] hover:bg-[#ff5046] text-white"
+        title="사진 촬영 (스페이스)"
+      >
+        <svg class="size-full fill-current" viewBox="0 0 52 52">
+          <path
+            class="group-[.recording]:hidden group-[.video]:hidden"
+            fill-rule="evenodd"
+            d="M13 18H19L22 15H30L33 18H39Q44 18 44 23V38Q44 43 39 43H13Q8 43 8 38V23Q8 18 13 18ZM34 30A8 8 0 1 0 18 30A8 8 0 1 0 34 30M32 30A6 6 0 1 1 20 30A6 6 0 1 1 32 30M39 24A2 2 0 1 0 35 24A2 2 0 1 0 39 24"
+            transform="translate(7 4.5) scale(.72)"
+          />
+          <path
+            class="hidden group-[.video:not(.recording)]:block"
+            d="M16 17H25Q30 17 30 22V30Q30 35 25 35H16Q13 35 13 31V21Q13 17 16 17M32 23L38 18Q39 18 39 19V33Q39 34 38 34L32 29Z"
+          />
+          <rect
+            class="hidden group-[.recording]:block"
+            x="17"
+            y="17"
+            width="18"
+            height="18"
+            rx="3"
+          />
         </svg>
       </button>
-      <button id="single" title="사진 촬영">
-        <svg viewBox="0 0 20 16"><rect width="20" height="16" rx="2" /></svg>
-      </button>
-      <button id="movie" title="동영상 녹화">
-        <svg viewBox="0 0 20 16">
-          <rect y="1" width="14" height="14" rx="2" />
-          <path d="M15.5 5L20 2V14L15.5 11Z" />
-        </svg>
-      </button>
-    </div>
-    <button id="snap" title="사진 촬영 (스페이스)">
-      <svg viewBox="0 0 52 52">
-        <path
-          class="photo"
-          fill-rule="evenodd"
-          d="M13 18H19L22 15H30L33 18H39Q44 18 44 23V38Q44 43 39 43H13Q8 43 8 38V23Q8 18 13 18ZM34 30A8 8 0 1 0 18 30A8 8 0 1 0 34 30M32 30A6 6 0 1 1 20 30A6 6 0 1 1 32 30M39 24A2 2 0 1 0 35 24A2 2 0 1 0 39 24"
-          transform="translate(7 4.5) scale(.72)"
-        />
-        <path
-          class="movie"
-          d="M16 17H25Q30 17 30 22V30Q30 35 25 35H16Q13 35 13 31V21Q13 17 16 17M32 23L38 18Q39 18 39 19V33Q39 34 38 34L32 29Z"
-        />
-        <rect class="stop" x="17" y="17" width="18" height="18" rx="3" />
-      </svg>
-    </button>
-    <div class="right">
-      <button id="album" title="촬영한 사진과 동영상" hidden></button
-      ><button id="effects">효과</button>
-    </div>
-  </footer>
-  <dialog>
-    <div><b>사진 및 동영상</b><button id="close">닫기</button></div>
-    <article></article>
-  </dialog>
-  <video muted playsinline hidden></video>
-  <script type="module" src="./main.js"></script>
+      <div class="flex items-center gap-2 max-sm:gap-1 justify-self-end">
+        <button
+          id="album"
+          class="h-[31px] w-11 max-[420px]:w-8 overflow-hidden rounded-sm border border-white/45"
+          title="촬영한 사진과 동영상"
+          hidden
+        ></button
+        ><button
+          id="effects"
+          class="h-[26px] min-w-[68px] max-sm:min-w-11 rounded-md bg-[#555] hover:bg-[#666]"
+        >
+          효과
+        </button>
+      </div>
+    </footer>
+    <dialog
+      class="m-auto w-[min(700px,95vw)] rounded-xl bg-[#29292b] text-white border border-[#555] p-4 backdrop:bg-black/65 [&_button]:rounded-md [&_button]:bg-white/15 [&_button]:px-3 [&_button]:py-1.5 [&_a]:rounded-md [&_a]:bg-white/15 [&_a]:px-3 [&_a]:py-1.5"
+    >
+      <div class="flex items-center justify-between">
+        <b>사진 및 동영상</b><button id="close">닫기</button>
+      </div>
+      <article></article>
+    </dialog>
+    <video muted playsinline hidden></video>
+    <script type="module" src="./main.js"></script>
+  </body>
 </html>

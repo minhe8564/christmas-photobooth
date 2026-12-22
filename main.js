@@ -7,10 +7,9 @@ const stage = $("section"),
   camera = $("#camera"),
   video = $("video"),
   output = $("output"),
-  sample = new Image(),
   album = $("#album"),
   gallery = $("article");
-sample.src = "./sample.jpg";
+
 const names = [
   "산타 모자",
   "빨간 코",
@@ -35,7 +34,9 @@ let all = true,
   monitor;
 const tiles = names.map((name, i) => {
   const button = document.createElement("button");
-  button.innerHTML = "<canvas></canvas><span>" + name + "</span>";
+  button.className =
+    "relative isolate size-full overflow-hidden bg-radial from-[#343437] to-[#19191b] hover:inset-ring-2 hover:inset-ring-white group-[.one]:hover:inset-ring-0";
+  button.innerHTML = `<canvas class="absolute inset-0 -z-10 size-full"></canvas><span class="absolute inset-x-0 bottom-0 bg-linear-to-b from-transparent to-black/40 pt-6 pb-2.5 text-[clamp(12px,1.05vw,15px)] max-sm:text-[11px] font-medium text-shadow-md group-[.one]:hidden">${name}</span>`;
   button.title = name;
   button.onclick = () => {
     if (all) show(false, i);
@@ -43,7 +44,7 @@ const tiles = names.map((name, i) => {
     else show(true);
   };
   stage.append(button);
-  return { button, c: button.firstChild.getContext("2d", { alpha: false }) };
+  return { button, c: button.firstChild.getContext("2d") };
 });
 function message(s) {
   if (countdown) return;
@@ -58,7 +59,7 @@ function show(grid, index = current) {
   stage.classList.toggle("one", !all);
   tiles.forEach(({ button }, i) => (button.hidden = !all && i !== current));
   $("#effects").setAttribute("aria-pressed", all);
-  $("#effects").classList.toggle("active", all);
+
   $("#cake").hidden = all || current !== 5;
   stopMic();
   setLit(true);
@@ -163,7 +164,7 @@ camera.onclick = async () => {
     if (!detector) loadDetector();
   } catch {
     stopCamera();
-    message("카메라 연결과 권한을 확인해 주세요. 예시 사진으로 계속합니다.");
+    message("카메라 연결과 권한을 확인해 주세요.");
   } finally {
     camera.disabled = false;
   }
@@ -212,23 +213,43 @@ function render(c, id, now, photo = false) {
     canvas.height = H;
   }
   const w = 400 * ratio;
-  const sw = live ? video.videoWidth : 1536,
-    sh = live ? video.videoHeight : 1024;
-  const scale = Math.max(400 / (live ? sh : 740), w / sw);
-  const x = (w - sw * scale) / 2,
-    y = 200 - (live ? sh / 2 : 548) * scale;
+  const wScale = H / 400;
   c.save();
-  c.scale(H / 400, H / 400);
-  c.save();
-  if (live) {
-    c.translate(w, 0);
-    c.scale(-1, 1);
+  c.scale(wScale, wScale);
+  if (!live) {
+    c.clearRect(0, 0, w, 400);
+    // Center the individual decorations while the camera is off.
+    const offsets = { 0: 345, 1: 202, 6: 119, 7: 274 };
+    if (id === 8) c.translate(-w * 0.3, -127);
+    if (id === 5) c.translate(0, -105);
+    if (id === 3) c.translate(0, 98);
+    decorate(
+      c,
+      id,
+      w,
+      now / 1000,
+      {
+        x: w / 2,
+        y: offsets[id] ?? 200,
+        size: Math.min(148, w * 0.42),
+        angle: 0,
+      },
+      lit,
+    );
+    c.restore();
+    return;
   }
-  c.drawImage(live ? video : sample, x, y, sw * scale, sh * scale);
+  const sw = video.videoWidth,
+    sh = video.videoHeight;
+  const scale = Math.max(400 / sh, w / sw);
+  const x = (w - sw * scale) / 2,
+    y = (400 - sh * scale) / 2;
+  c.save();
+  c.translate(w, 0);
+  c.scale(-1, 1);
+  c.drawImage(video, x, y, sw * scale, sh * scale);
   c.restore();
-  const point = live
-    ? face || { x: sw / 2, y: sh * 0.55, size: sh * 0.28, angle: 0 }
-    : { x: 775, y: 587, size: 210, angle: 0 };
+  const point = face || { x: sw / 2, y: sh * 0.55, size: sh * 0.28, angle: 0 };
   decorate(
     c,
     id,
@@ -274,17 +295,18 @@ function cancel() {
   clearInterval(countdown);
   clearTimeout(timer);
   countdown = null;
-  output.className = "";
+  delete output.dataset.count;
   output.textContent = "";
 }
 function shoot() {
+  if (!live) return camera.click();
   if (countdown) return cancel();
   if (capture.stop()) return;
   if (all && capture.mode !== "single") show(false);
 
   cancel();
   let n = 3;
-  output.className = "count";
+  output.dataset.count = "";
   output.textContent = n;
   countdown = setInterval(() => {
     if (--n) {
@@ -318,4 +340,4 @@ window.onkeydown = (e) => {
     show(false, (current + (e.key === "ArrowRight" ? 1 : 8)) % 9);
 };
 show(true);
-sample.decode().then(() => requestAnimationFrame(loop));
+requestAnimationFrame(loop);
