@@ -1,14 +1,17 @@
 const props = new Image();
-// Cache the soft, low-detail look once, independent of capture resolution.
+// Coordinates are relative to each 512px cell of the prop sheet.
 const overlays = [];
+const openings = {
+  1: [256, 303, 96, 118],
+  2: [259, 218, 52, 30],
+  5: [238, 224, 94, 93],
+};
 props.onload = () => {
-  const resolution = 160;
-  const layer = document.createElement("canvas");
-  layer.width = layer.height = resolution;
-  const ctx = layer.getContext("2d");
-  ctx.imageSmoothingQuality = "high";
   for (let i = 0; i < 6; i++) {
-    ctx.clearRect(0, 0, resolution, resolution);
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 256;
+    const ctx = canvas.getContext("2d");
+    ctx.scale(0.5, 0.5);
     ctx.drawImage(
       props,
       (i % 3) * 512,
@@ -17,19 +20,18 @@ props.onload = () => {
       512,
       0,
       0,
-      resolution,
-      resolution,
+      512,
+      512,
     );
-    const overlay = document.createElement("canvas");
-    overlay.width = overlay.height = resolution;
-    const out = overlay.getContext("2d");
-    out.filter = "blur(0.6px) contrast(78%) saturate(108%) brightness(105%)";
-    out.drawImage(layer, 0, 0);
-    // Keep silhouettes defined as the texture softens.
-    out.globalCompositeOperation = "destination-in";
-    out.filter = "none";
-    out.drawImage(layer, 0, 0);
-    overlays.push(overlay);
+    if (openings[i]) {
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.beginPath();
+      ctx.ellipse(...openings[i], 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // Remove the baked-in candle tips so the flames can be blown out.
+    if (i === 4) ctx.clearRect(0, 0, 512, 96);
+    overlays.push(canvas);
   }
 };
 props.src = "./props.webp";
@@ -68,11 +70,26 @@ function nose(c) {
   red.addColorStop(1, "#a91b25");
   c.fillStyle = red;
   c.beginPath();
-  c.arc(0, 0, 12.5, 0, 2 * Math.PI);
+  c.arc(0, 0, 13.5, 0, 2 * Math.PI);
   c.fill();
   c.restore();
 }
-function lights(c, w, t, preview) {
+function lights(c, w, t, face) {
+  const preview = !face;
+  if (face) {
+    const { x, y, size } = face;
+    const falloff = c.createRadialGradient(x, y, size * 0.44, x, y, size * 2.6);
+    falloff.addColorStop(0, "#180b2500");
+    falloff.addColorStop(1, "#180b255c");
+    c.fillStyle = falloff;
+    c.fillRect(0, 0, w, 400);
+    c.save();
+    c.globalCompositeOperation = "screen";
+    glow(c, x, y - size * 0.24, size * 1.15, "#ffda8746");
+    glow(c, x - size * 0.44, y, size * 0.58, "#ff78433d");
+    glow(c, x + size * 0.44, y - size * 0.12, size * 0.6, "#ffd16f3b");
+    c.restore();
+  }
   const y = (u) => (preview ? 107 : 0) + 58 * Math.sin(u * 2 * Math.PI) ** 2;
   c.beginPath();
   for (let i = 0; i <= 160; i++) c.lineTo((w * i) / 160, y(i / 160));
@@ -94,38 +111,68 @@ function lights(c, w, t, preview) {
   }
 }
 function snow(c, w, t) {
-  for (let i = 1; i <= 100; i++) {
-    const x = ((i * 0.618034) % 1) * w + 10 * Math.sin(t * 0.8 + i);
-    const y = ((i * 97.2 + t * (19 + (i % 6) * 8)) % 450) - 25;
-    const r = i % 8 === 0 ? 11 : 2 + (i % 4);
-    glow(c, x, y, r, r > 6 ? "#ffffff9a" : "#ffffffee");
+  for (let i = 1; i <= 88; i++) {
+    const depth = ((i * 37) % 89) / 89;
+    const x = ((i * 0.618034) % 1) * w + 16 * Math.sin(t * 0.65 + i);
+    const y = ((i * 97.2 + t * (20 + depth * 43)) % 450) - 25;
+    const radius = 3 + depth ** 2 * 13;
+    const flake = c.createRadialGradient(x, y, 0, x, y, radius);
+    flake.addColorStop(0, "#ffffff");
+    flake.addColorStop(0.42, "#fffefaed");
+    flake.addColorStop(1, "#ffffff00");
+    c.globalAlpha = depth > 0.82 ? 0.52 : 0.86;
+    c.fillStyle = flake;
+    c.fillRect(x - radius, y - radius, radius * 2, radius * 2);
   }
 }
 function cake(c, w, t, lit, preview) {
-  const size = Math.min(w * 0.75, preview ? 266 : 185);
-  c.translate(w / 2, preview ? 188 : 347);
-  c.scale(size / 512, size / 512);
+  const width = Math.min(w * 0.86, preview ? 380 : 358);
+  const height = preview ? width * 0.72 : Math.min(216, width * 0.76);
+  const y = preview ? 185 : 358;
+  c.save();
+  c.translate(w / 2, y);
+  c.scale(width / 512, height / 512);
   prop(c, 4, 0, 0, 512);
+  c.restore();
+  const flameY = y - (height * 160) / 512;
+  const flicker = Math.sin(t * 8) * 0.018 + Math.sin(t * 13) * 0.015;
+  const shade = c.createRadialGradient(
+    w / 2,
+    flameY,
+    0,
+    w / 2,
+    flameY,
+    width * 0.84,
+  );
+  shade.addColorStop(0, lit ? "#160d0800" : "#100f2377");
+  shade.addColorStop(0.27, lit ? "#230e0636" : "#100e2088");
+  shade.addColorStop(0.7, lit ? "#100817ba" : "#0e0b19bd");
+  shade.addColorStop(1, "#080711df");
+  c.fillStyle = shade;
+  c.fillRect(0, 0, w, 400);
   if (!lit) return;
-  for (const x of [-75, 3, 80]) {
+  c.globalCompositeOperation = "screen";
+  glow(c, w / 2, flameY, width * (0.53 + flicker), "#ff862a71");
+  for (const x of [-61, 1, 62]) {
     c.save();
-    c.translate(x, -188);
+    c.translate(w / 2 + (x * width) / 512, flameY);
+    const scale = height / 512;
+    c.scale(scale, scale);
     c.rotate(0.12 * Math.sin(t * 9 + x));
-    c.globalCompositeOperation = "screen";
-    glow(c, 0, -18, 56, "#ff9c24cb");
-    c.fillStyle = "#ffac39";
+    glow(c, 0, -17, 98, "#ff9102db");
+    c.fillStyle = "#ffb62b";
     c.beginPath();
     c.moveTo(0, 0);
-    c.bezierCurveTo(-22, 0, -5, -36, 2, -48);
+    c.bezierCurveTo(-24, 0, -5, -36, 2, -48);
     c.bezierCurveTo(2, -27, 23, -1, 0, 0);
     c.fill();
-    glow(c, 0, -12, 13, "#ffffff");
+    glow(c, 0, -15, 16, "#ffffff");
     c.restore();
   }
 }
 export function decorate(c, id, w, t, face, lit) {
   const preview = !face;
-  if ([0, 1, 6, 7].includes(id)) {
+  if ([0, 1, 2, 6, 7, 8].includes(id)) {
     if (preview) {
       c.translate(w / 2, 185);
       const zoom = Math.min(w / 260, 1.45);
@@ -134,27 +181,24 @@ export function decorate(c, id, w, t, face, lit) {
       c.translate(face.x, face.y);
       c.rotate(face.angle);
       c.scale(face.size / 100, face.size / 100);
-      c.shadowColor = "rgba(26,10,6,.14)";
-      c.shadowOffsetY = ((face.size * c.canvas.height) / 400) * 0.032;
-      c.shadowBlur = c.shadowOffsetY * 2;
     }
   }
   switch (id) {
     case 0:
       c.rotate(-0.065);
       if (preview) prop(c, 0, 0, 0, 202);
-      else prop(c, 0, 4, -54, 197, 302, 380);
+      else prop(c, 0, 3, -49, 184, 296, 373);
       break;
     case 1:
       if (preview) c.scale(3.3, 3.3);
       nose(c);
       break;
     case 2:
-      if (preview) prop(c, 1, w / 2, 177, Math.min(w, 300));
-      else prop(c, 1, w * 0.85, 291, Math.min(w * 0.43, 298));
+      if (preview) prop(c, 1, 0, 0, 216);
+      else prop(c, 1, 0, -10, 261, 256, 303);
       break;
     case 3:
-      lights(c, w, t, preview);
+      lights(c, w, t, face);
       break;
     case 4:
       snow(c, w, t);
@@ -164,14 +208,17 @@ export function decorate(c, id, w, t, face, lit) {
       break;
     case 6:
       if (preview) prop(c, 2, 0, 0, 190);
-      else prop(c, 2, 0, 20, 120, 247, 146);
+      else prop(c, 2, 0, 20, 164, 259, 218);
       break;
     case 7:
       if (preview) prop(c, 3, 0, 0, 202);
-      else prop(c, 3, 0, -93, 214, 256, 255, 332);
+      else prop(c, 3, 0, -86, 220, 256, 258, 330);
       break;
     case 8:
-      if (preview) prop(c, 5, w / 2, 180, Math.min(w, 285));
-      else prop(c, 5, w * 0.83, 310, Math.min(w * 0.42, 240));
+      if (preview) prop(c, 5, 0, 0, 210);
+      else {
+        c.scale(1, 1.12);
+        prop(c, 5, 0, -9, 268, 238, 224);
+      }
   }
 }

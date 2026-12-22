@@ -13,12 +13,12 @@ const stage = $("section"),
 const names = [
   "산타 모자",
   "빨간 코",
-  "크리스마스 트리",
+  "트리 가면",
   "크리스마스 조명",
   "내리는 눈",
   "케이크 촛불 불기",
   "산타 수염",
-  "루돌프 뿔",
+  "루돌프 머리띠",
   "눈사람",
 ];
 let all = true,
@@ -36,7 +36,7 @@ const tiles = names.map((name, i) => {
   const button = document.createElement("button");
   button.className =
     "relative isolate size-full overflow-hidden bg-radial from-[#343437] to-[#19191b]";
-  button.innerHTML = `<canvas class="absolute inset-0 -z-10 size-full"></canvas><span class="absolute inset-x-0 bottom-0 pt-6 pb-2.5 text-[clamp(12px,1.05vw,15px)] max-sm:text-[11px] font-medium text-shadow-md group-[.one]:hidden">${name}</span>`;
+  button.innerHTML = `<canvas class="absolute inset-0 -z-10 size-full"></canvas><span class="absolute inset-x-0 bottom-0 pt-6 pb-2.5 text-[clamp(12px,1.05vw,15px)] max-sm:text-[11px] font-medium text-shadow-lg group-[.one]:hidden">${name}</span>`;
   button.title = name;
   button.onclick = () => {
     if (all) show(false, i);

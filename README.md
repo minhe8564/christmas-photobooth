@@ -36,8 +36,8 @@ The controls appear in the lower left, from left to right.
 
 ## Effects
 
-- **Face tracking** — Santa hat, red nose, Santa beard, and reindeer antlers follow one face. If the camera loses track, the effect returns to the center.
-- **Scene effects** — Add a Christmas tree, string lights, falling snow, or a snowman.
+- **Face tracking** — Santa hat, red nose, Santa beard, reindeer antlers, tree mask, and snowman hood follow one face. If the camera loses track, the effect returns to the center.
+- **Scene effects** — Light up your face with warm string lights or add soft falling snow.
 - **Candle cake** — Click the cake preview to toggle the flames. To blow them out, enable the microphone and blow toward it. Loud background noise can also trigger the effect.
 
 ## Keyboard shortcuts
