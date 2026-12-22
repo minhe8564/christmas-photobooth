@@ -1,3 +1,4 @@
+import { mask } from "./masks";
 import { costume, shortcake } from "./costumes";
 
 function glow(c, x, y, r, color) {
@@ -8,20 +9,25 @@ function glow(c, x, y, r, color) {
   c.fillRect(x - r, y - r, 2 * r, 2 * r);
 }
 function nose(c, preview) {
-  c.save();
-  // Tint the tip while letting the camera supply the highlights and shadows.
-  const size = 1.15;
-  c.scale(size, size * 0.79);
-  c.beginPath();
-  c.arc(0, 0, 10, 0, Math.PI * 2);
-  c.fillStyle = "#ff3536db";
-  c.fill();
+  // A shallow, rounded tip with a crisp edge and the camera's own shading.
+  const tip = new Path2D(
+    "M-11.5 -1 C-11.5 -9 11.5 -9 11.5 -1 C11.5 4 4 8 0 8 C-4 8 -11.5 4 -11.5 -1",
+  );
+  const tint = c.createLinearGradient(0, -7, 0, 8);
+  tint.addColorStop(0, "#ff4944d9");
+  tint.addColorStop(1, "#eb1426db");
+  c.fillStyle = tint;
+  c.fill(tip);
   if (!preview) {
     c.globalCompositeOperation = "color";
-    c.fillStyle = "#ff1e2566";
-    c.fill();
+    c.fillStyle = "#f20e2159";
+    c.fill(tip);
+    c.globalCompositeOperation = "source-over";
   }
-  c.restore();
+  c.fillStyle = "#fff5e7b3";
+  c.beginPath();
+  c.ellipse(-4, -3, 2.5, 1, -0.26, 0, Math.PI * 2);
+  c.fill();
 }
 function lights(c, w, t, face) {
   const preview = !face;
@@ -153,6 +159,10 @@ export function decorate(c, id, w, t, face, lit) {
     case 1:
       if (preview) c.scale(3.3, 3.3);
       nose(c, preview);
+      break;
+    case 2:
+    case 8:
+      mask(c, id, preview);
       break;
     case 3:
       lights(c, w, t, face);

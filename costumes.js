@@ -1,10 +1,8 @@
 // All coordinates are relative to the nose, with a face width of 100.
 const pieces = {
   0: { name: "hat", bounds: [-96, -158, 176, 115], preview: 190 },
-  2: { name: "tree", bounds: [-158, -172, 316, 303], preview: 205 },
   6: { name: "beard", bounds: [-68, -16, 136, 135], preview: 160 },
   7: { name: "antler", bounds: [24, -161, 100, 100], preview: 100 },
-  8: { name: "snowman", bounds: [-103, -155, 206, 357], preview: 132 },
 };
 
 // Keep the original silhouette at full resolution. Blend broad areas of
@@ -35,13 +33,8 @@ function stylize(image, name) {
     let color;
     if (name === "antler")
       color = [120 + light * 0.5, 66 + light * 0.56, 36 + light * 0.58];
-    else if (name === "tree" && g >= r * 0.85 && (light < 107 || g > r))
-      color = [14 + light * 0.36, 63 + light * 0.55, 48 + light * 0.35];
-    else if (name === "tree" && g > r * 0.46)
-      color = [255, 155 + light * 0.26, 60 + light * 0.29];
     else if (r > g * 1.48 && name !== "beard")
       color = [167 + r * 0.3, 14 + g * 0.54, 33 + b * 0.48];
-    else if (light < 100 && name === "snowman") color = [54, 46, 48];
     else color = [166 + light * 0.37, 154 + light * 0.39, 143 + light * 0.42];
     for (let k = 0; k < 3; k++)
       pixels[i + k] = color[k] * 0.84 + pixels[i + k] * 0.16;
