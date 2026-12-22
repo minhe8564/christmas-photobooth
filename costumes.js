@@ -1,11 +1,11 @@
-// All six graphics share a 3 × 2 sheet. Register each one against the
+// Register each graphic against the
 // nose, in a local coordinate system where the face is 100 units wide.
 const pieces = {
   0: { cell: 0, anchor: [298, 526], width: 205, preview: 214 },
-  2: { cell: 1, anchor: [254, 322], width: 282, preview: 210 },
-  6: { cell: 2, anchor: [260, 145], width: 171, preview: 200 },
+  2: { cell: 1, anchor: [254, 322], width: 317, preview: 231 },
+  6: { cell: 2, anchor: [256, 66], width: 135, preview: 176 },
   7: { cell: 3, anchor: [250, 435], width: 228, preview: 200 },
-  8: { cell: 5, anchor: [265, 240], width: 316, preview: 200 },
+  8: { cell: 5, anchor: [265, 240], width: 355, preview: 222 },
 };
 const sheet = document.createElement("canvas");
 sheet.width = 1536;
@@ -29,7 +29,34 @@ source.onload = () => {
     }
     data[i + 3] = 255 * alpha * alpha * (3 - 2 * alpha);
   }
+  // Add local contrast once, keeping the transparent edges untouched.
+  const original = data.slice();
+  const stride = sheet.width * 4;
+  for (let i = 3 * stride; i < data.length - 3 * stride; i += 4) {
+    if (original[i + 3] < 245) continue;
+    for (let j = i; j < i + 3; j++) {
+      const nearby =
+        (original[j - 12] +
+          original[j + 12] +
+          original[j - 3 * stride] +
+          original[j + 3 * stride]) /
+        4;
+      data[j] = original[j] + (original[j] - nearby) * 0.65;
+    }
+  }
   ctx.putImageData(pixels, 0, 0);
+  const beard = new Image();
+  beard.onload = () => {
+    ctx.clearRect(1024, 0, 512, 512);
+    ctx.drawImage(beard, 1024, 0, 512, 512);
+    ctx.save();
+    ctx.globalCompositeOperation = "destination-out";
+    ctx.beginPath();
+    ctx.ellipse(1280, 149, 68, 25, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  };
+  beard.src = "./beard.webp";
 };
 source.src = "./holiday.webp";
 

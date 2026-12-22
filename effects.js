@@ -14,11 +14,11 @@ function nose(c, preview) {
   c.scale(size, size * 0.79);
   c.beginPath();
   c.arc(0, 0, 10, 0, Math.PI * 2);
-  c.fillStyle = "#b41824b0";
+  c.fillStyle = "#ff3536db";
   c.fill();
   if (!preview) {
     c.globalCompositeOperation = "color";
-    c.fillStyle = "#cc142394";
+    c.fillStyle = "#ff1e2566";
     c.fill();
   }
   c.restore();
@@ -59,25 +59,42 @@ function lights(c, w, t, face) {
     c.fill();
   }
 }
+// Keep independent trajectories across frames and randomize each new fall.
+const flakes = Array.from({ length: 88 }, () => ({
+  start: Math.random() * 450,
+  x: Math.random(),
+  speed: 16 + Math.random() * 49,
+  depth: Math.random(),
+  sway: 5 + Math.random() * 29,
+  phase: Math.random() * Math.PI * 2,
+  frequency: 0.35 + Math.random() * 0.95,
+  drift: Math.random() * 0.6 + 0.2,
+}));
 function snow(c, w, t) {
-  for (let i = 1; i <= 88; i++) {
-    const depth = ((i * 37) % 89) / 89;
-    const x = ((i * 0.618034) % 1) * w + 16 * Math.sin(t * 0.65 + i);
-    const y = ((i * 97.2 + t * (20 + depth * 43)) % 450) - 25;
-    const radius = 3 + depth ** 2 * 13;
+  const wind = 26 * Math.sin(0.45 * t) + 12 * Math.sin(0.87 * t);
+  for (const f of flakes) {
+    const travel = f.start + t * f.speed;
+    const fall = Math.floor(travel / 450);
+    const y = (travel % 450) - 25;
+    const wave = Math.sin(t * f.frequency + f.phase);
+    const x =
+      ((f.x + fall * f.drift) % 1) * w +
+      wave * f.sway +
+      wind * (0.25 + f.depth);
+    const radius = 3 + f.depth ** 2 * 13;
     const flake = c.createRadialGradient(x, y, 0, x, y, radius);
     flake.addColorStop(0, "#ffffff");
-    flake.addColorStop(0.27, "#fffefae2");
+    flake.addColorStop(0.38, "#fffefaea");
     flake.addColorStop(1, "#ffffff00");
-    c.globalAlpha = depth > 0.82 ? 0.52 : 0.86;
+    c.globalAlpha = (f.depth > 0.82 ? 0.56 : 0.9) * (0.88 + 0.12 * wave);
     c.fillStyle = flake;
     c.fillRect(x - radius, y - radius, radius * 2, radius * 2);
   }
 }
 function cake(c, w, t, lit, preview) {
   const width = Math.min(w * 0.86, preview ? 380 : 358);
-  const height = preview ? width * 0.72 : Math.min(216, width * 0.76);
-  const y = preview ? 185 : 358;
+  const height = Math.min(178, width * 0.66);
+  const y = 400 - height * 0.18;
   c.save();
   c.translate(w / 2, y);
   c.scale(width / 512, height / 512);
