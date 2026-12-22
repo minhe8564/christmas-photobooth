@@ -12,15 +12,14 @@ function nose(c, preview) {
   // Tint the tip while letting the camera supply the highlights and shadows.
   const size = 1.15;
   c.scale(size, size * 0.79);
-  const tint = c.createRadialGradient(0, 0, 0, 0, 0, 10);
-  tint.addColorStop(0, "#b41824b0");
-  tint.addColorStop(0.4, "#b20e1e94");
-  tint.addColorStop(1, "#d71a2c00");
-  c.fillStyle = tint;
-  c.fillRect(-10, -10, 20, 20);
+  c.beginPath();
+  c.arc(0, 0, 10, 0, Math.PI * 2);
+  c.fillStyle = "#b41824b0";
+  c.fill();
   if (!preview) {
     c.globalCompositeOperation = "color";
-    glow(c, 0, 0, 11, "#cc142394");
+    c.fillStyle = "#cc142394";
+    c.fill();
   }
   c.restore();
 }
