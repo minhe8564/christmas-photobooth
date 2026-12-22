@@ -45,9 +45,9 @@ export function createCapture({
     const item = document.createElement("div");
 
     const media = document.createElement(video ? "video" : "img");
-    media.className = "mt-4 mb-1.5 w-full rounded-md";
+    media.className = "mt-4 mb-1.5 w-full max-h-[calc(90dvh_-_132px)] object-contain rounded-md";
     media.src = URL.createObjectURL(blob);
-    if (video) media.controls = true;
+    if (video) media.controls = media.playsInline = true;
     const controls = document.createElement("div");
     controls.className = "flex justify-between items-center";
     const link = document.createElement("a");
@@ -92,12 +92,15 @@ export function createCapture({
         recorder.onstop = () => {
           stream.getTracks().forEach((t) => t.stop());
           save(new Blob(chunks, { type: recorder.mimeType }), true);
+          canvas.classList.remove("object-contain");
           recorder = null;
           snap.classList.remove("recording");
           modes.forEach((b) => (b.disabled = false));
           select(modes[2]);
         };
         recorder.start();
+        // Keep the recorded aspect ratio visible when the phone turns.
+        canvas.classList.add("object-contain");
         modes.forEach((b) => (b.disabled = true));
         snap.classList.add("recording");
         snap.title = "녹화 중지";

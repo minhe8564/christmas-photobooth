@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="ko">
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Christmas Photo Booth</title>
   <link rel="icon" href="data:," />
   <link rel="stylesheet" href="./tailwind.css" />
   <body
-    class="grid h-dvh grid-rows-[38px_1fr_68px] bg-[#101011] text-sm text-white scheme-dark [&_button]:cursor-pointer [&_button]:active:brightness-80"
+    class="grid h-dvh grid-rows-[38px_minmax(0,1fr)_68px] grid-cols-[minmax(0,1fr)] portrait:grid-rows-[44px_minmax(0,1fr)_76px] sideways:grid-rows-[36px_minmax(0,1fr)] sideways:grid-cols-[minmax(0,1fr)_76px] pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] touch-manipulation bg-[#101011] text-sm text-white scheme-dark [&_button]:cursor-pointer [&_button]:active:brightness-80"
   >
     <header
       class="grid grid-cols-[1fr_auto_1fr] items-center text-[#eee] border-t border-white/10 max-sm:px-2 bg-[#282829] px-[18px]"
@@ -20,7 +20,7 @@
       <strong>Photo Booth</strong>
       <button
         id="camera"
-        class="flex items-center justify-self-end gap-1.5 rounded-md px-3 max-sm:px-1 h-6 text-xs font-medium hover:bg-white/10 [&.on_svg]:text-green-400"
+        class="flex items-center justify-self-end gap-1.5 rounded-md px-3 max-sm:px-1 h-full text-xs font-medium hover:bg-white/10 [&.on_svg]:text-green-400"
       >
         <svg
           class="size-[18px] stroke-current stroke-2 fill-none"
@@ -35,11 +35,11 @@
       class="relative grid min-h-0 place-items-center [container-type:size]"
     >
       <section
-        class="group absolute w-[min(100%,215cqh)] h-[min(100%,86cqw)] max-sm:h-[min(100%,150cqw)] grid grid-cols-3 grid-rows-3 [&.one]:block"
+        class="group absolute w-[min(100%,215cqh)] h-[min(100%,86cqw)] portrait:h-[min(100%,200cqw)] sideways:w-[min(100%,235cqh)] sideways:h-full grid grid-cols-3 grid-rows-3 [&.one]:block"
       ></section>
       <div
         id="cake"
-        class="absolute top-3 flex gap-2 text-[13px] [&_button]:rounded-full [&_button]:bg-black/75 [&_button]:px-3 [&_button]:py-1.5"
+        class="absolute top-3 sideways:top-1 flex gap-2 text-[13px] [&_button]:rounded-full [&_button]:bg-black/75 [&_button]:px-3 [&_button]:py-1.5"
         hidden
       >
         <button id="mic">마이크로 불기</button
@@ -50,10 +50,10 @@
       ></output>
     </main>
     <footer
-      class="grid grid-cols-[1fr_auto_1fr] items-center text-[#eee] border-t border-white/10 max-sm:px-2 bg-[#202020] px-3.5 text-[13px] font-medium"
+      class="grid grid-cols-[1fr_auto_1fr] items-center text-[#eee] border-t border-white/10 max-sm:px-2 bg-[#202020] px-3.5 text-[13px] font-medium sideways:col-start-2 sideways:row-span-full sideways:grid-cols-1 sideways:grid-rows-[1fr_auto_1fr] sideways:justify-items-center sideways:px-0 sideways:border-t-0 sideways:border-l"
     >
       <div
-        class="modes flex justify-self-start bg-[#454545] rounded-md p-px [&_svg]:w-4 [&_svg]:h-3.5 [&_svg]:fill-current"
+        class="modes flex justify-self-start sideways:justify-self-center sideways:flex-col sideways:[&_button]:h-[clamp(26px,9dvh,42px)] sideways:[&_button]:w-12 portrait:[&_button]:h-10 portrait:[&_button]:w-[clamp(31px,10vw,44px)] bg-[#454545] rounded-md p-px [&_svg]:w-4 [&_svg]:h-3.5 [&_svg]:fill-current"
       >
         <button
           id="four"
@@ -84,7 +84,7 @@
       </div>
       <button
         id="snap"
-        class="group size-[51px] rounded-full bg-[#ff3b30] hover:bg-[#ff5046] text-white"
+        class="group size-[51px] portrait:size-[58px] sideways:size-[clamp(44px,15dvh,58px)] rounded-full bg-[#ff3b30] hover:bg-[#ff5046] text-white"
         title="사진 촬영 (스페이스)"
       >
         <svg class="size-full fill-current" viewBox="0 0 52 52">
@@ -108,25 +108,25 @@
           />
         </svg>
       </button>
-      <div class="flex items-center gap-2 max-sm:gap-1 justify-self-end">
+      <div class="flex items-center gap-2 max-sm:gap-1 justify-self-end sideways:justify-self-center sideways:flex-col sideways:gap-1">
         <button
           id="album"
-          class="h-[31px] w-11 max-[420px]:w-8 overflow-hidden"
+          class="h-[31px] portrait:h-10 w-11 rounded-md max-[420px]:w-8 overflow-hidden"
           title="촬영한 사진과 동영상"
           hidden
         ></button
         ><button
           id="effects"
-          class="h-[26px] min-w-[68px] max-sm:min-w-11 rounded-md bg-[#555] hover:bg-[#666]"
+          class="h-[26px] portrait:h-10 sideways:h-[clamp(28px,10dvh,42px)] sideways:min-w-12 min-w-[68px] max-sm:min-w-11 rounded-md bg-[#555] hover:bg-[#666]"
         >
           효과
         </button>
       </div>
     </footer>
     <dialog
-      class="m-auto w-[min(700px,95vw)] rounded-xl bg-[#29292b] text-white border border-[#555] p-4 backdrop:bg-black/65 [&_button]:rounded-md [&_button]:bg-white/15 [&_button]:px-3 [&_button]:py-1.5 [&_a]:rounded-md [&_a]:bg-white/15 [&_a]:px-3 [&_a]:py-1.5"
+      class="m-auto max-h-[calc(96dvh_-_env(safe-area-inset-top)_-_env(safe-area-inset-bottom))] w-[min(700px,95vw,calc(100vw_-_env(safe-area-inset-left)_-_env(safe-area-inset-right)_-_16px))] overflow-y-auto overscroll-contain rounded-xl bg-[#29292b] text-white border border-[#555] p-4 backdrop:bg-black/65 [&_button]:rounded-md [&_button]:bg-white/15 [&_button]:px-3 [&_button]:py-1.5 [&_a]:rounded-md [&_a]:bg-white/15 [&_a]:px-3 [&_a]:py-1.5"
     >
-      <div class="flex items-center justify-between">
+      <div class="sticky -top-4 z-10 flex items-center justify-between bg-[#29292b] py-1">
         <b>사진 및 동영상</b><button id="close">닫기</button>
       </div>
       <article></article>

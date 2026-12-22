@@ -38,7 +38,7 @@ const tiles = names.map((name, i) => {
   const button = document.createElement("button");
   button.className =
     "relative isolate size-full overflow-hidden bg-radial from-[#343437] to-[#19191b]";
-  button.innerHTML = `<canvas class="absolute inset-0 -z-10 size-full"></canvas><span class="absolute inset-x-0 bottom-0 pt-6 pb-2.5 text-[clamp(12px,1.05vw,15px)] max-sm:text-[11px] font-medium text-shadow-lg group-[.one]:hidden">${name}</span>`;
+  button.innerHTML = `<canvas class="absolute inset-0 -z-10 size-full"></canvas><span class="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/45 to-transparent pt-6 pb-2.5 text-[clamp(12px,1.05vw,15px)] max-sm:text-[11px] sideways:pb-1 sideways:text-[11px] font-medium text-shadow-lg group-[.one]:hidden">${name}</span>`;
   button.title = name;
   button.onclick = () => {
     if (all) show(false, i);
@@ -173,6 +173,11 @@ camera.onclick = async () => {
   }
 };
 window.addEventListener("pagehide", stopCamera);
+// A phone can swap the video dimensions after the viewport has rotated.
+video.addEventListener("resize", () => {
+  targetFace = face = null;
+  lastDetection = 0;
+});
 function track(now) {
   if (!live || !detector || now - lastDetection < 48 || video.readyState < 2)
     return;
@@ -205,8 +210,8 @@ function captureSize(canvas, count) {
   const height = Math.min(
     video.videoHeight,
     video.videoWidth / ratio,
-    2160,
-    3840 / ratio,
+    ratio < 1 ? 3840 : 2160,
+    (ratio < 1 ? 2160 : 3840) / ratio,
     Math.sqrt(16000000 / ratio) / count,
   );
   return {
@@ -269,7 +274,19 @@ function drawFrame(c, id, now) {
   }
   const sw = video.videoWidth,
     sh = video.videoHeight;
-  const scale = Math.max(400 / sh, w / sw);
+  // Recordings and four-shot collages keep the dimensions of the first frame.
+  const turned =
+    !all &&
+    (sw > sh) !== (width > height) &&
+    (width > height) !== (stage.clientWidth > stage.clientHeight);
+  const scale = turned ? Math.min(400 / sh, w / sw) : Math.max(400 / sh, w / sw);
+  if (turned) {
+    c.fillStyle = "#101011";
+    c.fillRect(0, 0, w, 400);
+    c.beginPath();
+    c.rect((w - sw * scale) / 2, (400 - sh * scale) / 2, sw * scale, sh * scale);
+    c.clip();
+  }
   const x = (w - sw * scale) / 2,
     y = (400 - sh * scale) / 2;
   const pixelScale = (scale * height) / 400;
@@ -318,6 +335,7 @@ function loop(now) {
   if (now - last < 32) return;
   const elapsed = now - last;
   last = now;
+  if (live && (!video.videoWidth || !video.videoHeight || video.readyState < 2)) return;
   track(now);
   if (now - lastSeen > 360) targetFace = face = null;
   if (face && targetFace) {
@@ -372,6 +390,8 @@ function shoot() {
       return;
     }
     cancel();
+    if (video.readyState < 2 || !video.videoWidth || !video.videoHeight)
+      return message("카메라가 준비되면 다시 촬영해 주세요.");
     capture.take();
   }, 1000);
 }
