@@ -2,6 +2,8 @@
 
 Preview nine Christmas effects side by side, then capture a single photo, a collage, or a silent video. This browser app has a Korean interface inspired by Photo Booth on macOS.
 
+[Open Christmas Photo Booth](https://minhe8564.github.io/christmas-photobooth/)
+
 ## Quick start
 
 Tested with Node.js 24 and npm.
@@ -65,4 +67,4 @@ npm run build
 npm run preview
 ```
 
-The preview command serves the built app locally. To deploy, publish the contents of `dist/` over HTTPS so browsers can grant camera and microphone access.
+The preview command serves the built app locally. Each push to `main` builds the app and publishes `dist/` to GitHub Pages over HTTPS.
