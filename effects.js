@@ -1,4 +1,3 @@
-import { mask } from "./masks";
 import { costume, shortcake } from "./costumes";
 
 function glow(c, x, y, r, color) {
@@ -159,10 +158,6 @@ export function decorate(c, id, w, t, face, lit) {
     case 1:
       if (preview) c.scale(3.3, 3.3);
       nose(c, preview);
-      break;
-    case 2:
-    case 8:
-      mask(c, id, preview);
       break;
     case 3:
       lights(c, w, t, face);

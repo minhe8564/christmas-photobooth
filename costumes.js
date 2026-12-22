@@ -1,8 +1,10 @@
 // All coordinates are relative to the nose, with a face width of 100.
 const pieces = {
   0: { name: "hat", bounds: [-96, -158, 176, 115], preview: 190 },
+  2: { name: "tree", bounds: [-117, -145, 236, 216], preview: 190 },
   6: { name: "beard", bounds: [-68, -16, 136, 135], preview: 160 },
   7: { name: "antler", bounds: [24, -161, 100, 100], preview: 100 },
+  8: { name: "snowman", bounds: [-100, -117, 204, 212], preview: 178 },
 };
 
 // Keep the original silhouette at full resolution. Blend broad areas of
@@ -30,6 +32,14 @@ function stylize(image, name) {
       g = smooth[i + 1],
       b = smooth[i + 2];
     const light = (r + g + b) / 3;
+    // Preserve the warm pin lights and knit detail without hard colour bands.
+    if (name === "tree" || name === "snowman") {
+      const texture = name === "tree" ? 0.38 : 0.53;
+      for (let k = i; k < i + 3; k++) {
+        pixels[k] = smooth[k] + (pixels[k] - smooth[k]) * texture;
+      }
+      continue;
+    }
     let color;
     if (name === "antler")
       color = [120 + light * 0.5, 66 + light * 0.56, 36 + light * 0.58];
