@@ -119,7 +119,7 @@ function cake(c, w, t, lit, preview) {
   if (!lit) return;
   c.globalCompositeOperation = "screen";
   glow(c, w / 2, flameY, width * (0.53 + flicker), "#ff994a5e");
-  for (const x of [-83, -1, 78]) {
+  for (const x of [-113, 1, 115]) {
     c.save();
     c.translate(w / 2 + (x * width) / 512, flameY);
     const scale = height / 512;

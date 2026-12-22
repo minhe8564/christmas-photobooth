@@ -1,98 +1,97 @@
-// Register each graphic against the
-// nose, in a local coordinate system where the face is 100 units wide.
+// All coordinates are relative to the nose, with a face width of 100.
 const pieces = {
-  0: { cell: 0, anchor: [298, 526], width: 205, preview: 214 },
-  2: { cell: 1, anchor: [254, 322], width: 317, preview: 231 },
-  6: { cell: 2, anchor: [256, 66], width: 135, preview: 176 },
-  7: { cell: 3, anchor: [250, 435], width: 228, preview: 200 },
-  8: { cell: 5, anchor: [265, 240], width: 355, preview: 222 },
+  0: { name: "hat", bounds: [-96, -158, 176, 115], preview: 190 },
+  2: { name: "tree", bounds: [-158, -172, 316, 303], preview: 205 },
+  6: { name: "beard", bounds: [-68, -16, 136, 135], preview: 160 },
+  7: { name: "antler", bounds: [24, -161, 100, 100], preview: 100 },
+  8: { name: "snowman", bounds: [-103, -155, 206, 357], preview: 132 },
 };
-const sheet = document.createElement("canvas");
-sheet.width = 1536;
-sheet.height = 1024;
-const ctx = sheet.getContext("2d");
-const source = new Image();
-source.onload = () => {
-  ctx.drawImage(source, 0, 0);
-  // The soft white matte extends into the facial openings. Discard the
-  // low-opacity floor and preserve fine transitions at fabric edges.
-  const pixels = ctx.getImageData(0, 0, sheet.width, sheet.height);
-  const data = pixels.data;
-  for (let i = 0; i < data.length; i += 4) {
-    const alpha = Math.min(1, Math.max(0, (data[i + 3] - 187) / 61));
-    // Remove reflected white at the edge before blending onto dark hair.
-    if (alpha > 0 && alpha < 1) {
-      const coverage = 0.25 + 0.75 * alpha;
-      for (let k = i; k < i + 3; k++) {
-        data[k] = 255 - (255 - data[k]) / coverage;
-      }
-    }
-    data[i + 3] = 255 * alpha * alpha * (3 - 2 * alpha);
-  }
-  // Add local contrast once, keeping the transparent edges untouched.
-  const original = data.slice();
-  const stride = sheet.width * 4;
-  for (let i = 3 * stride; i < data.length - 3 * stride; i += 4) {
-    if (original[i + 3] < 245) continue;
-    for (let j = i; j < i + 3; j++) {
-      const nearby =
-        (original[j - 12] +
-          original[j + 12] +
-          original[j - 3 * stride] +
-          original[j + 3 * stride]) /
-        4;
-      data[j] = original[j] + (original[j] - nearby) * 0.65;
-    }
-  }
-  ctx.putImageData(pixels, 0, 0);
-  const beard = new Image();
-  beard.onload = () => {
-    ctx.clearRect(1024, 0, 512, 512);
-    ctx.drawImage(beard, 1024, 0, 512, 512);
-    ctx.save();
-    ctx.globalCompositeOperation = "destination-out";
-    ctx.filter = "blur(4px)";
-    ctx.beginPath();
-    // Follow the curve of a smile, leaving room for both corners.
-    ctx.moveTo(1164, 133);
-    ctx.bezierCurveTo(1194, 126, 1232, 111, 1280, 114);
-    ctx.bezierCurveTo(1328, 111, 1366, 126, 1396, 133);
-    ctx.bezierCurveTo(1362, 223, 1198, 223, 1164, 133);
-    ctx.closePath();
-    ctx.fill();
-    ctx.restore();
-  };
-  beard.src = "./beard.webp";
-};
-source.src = "./holiday.webp";
 
-function draw(c, cell, x, y, width, height) {
-  c.drawImage(
-    sheet,
-    (cell % 3) * 512,
-    Math.floor(cell / 3) * 512,
-    512,
-    512,
-    x,
-    y,
-    width,
-    height,
-  );
+// Keep the original silhouette at full resolution. Blend broad areas of
+// colour into a softer palette so fibres and glossy highlights recede.
+function stylize(image, name) {
+  const layer = document.createElement("canvas");
+  const w = (layer.width = image.naturalWidth);
+  const h = (layer.height = image.naturalHeight);
+  const ctx = layer.getContext("2d", { willReadFrequently: true });
+  ctx.drawImage(image, 0, 0);
+  const original = ctx.getImageData(0, 0, w, h);
+  const small = document.createElement("canvas");
+  small.width = Math.round(w / 10);
+  small.height = Math.round(h / 10);
+  const brush = small.getContext("2d");
+  brush.imageSmoothingQuality = "high";
+  brush.drawImage(image, 0, 0, small.width, small.height);
+  ctx.clearRect(0, 0, w, h);
+  ctx.drawImage(small, 0, 0, w, h);
+  const smooth = ctx.getImageData(0, 0, w, h).data;
+  const pixels = original.data;
+  for (let i = 0; i < pixels.length; i += 4) {
+    if (!pixels[i + 3]) continue;
+    const r = smooth[i],
+      g = smooth[i + 1],
+      b = smooth[i + 2];
+    const light = (r + g + b) / 3;
+    let color;
+    if (name === "antler")
+      color = [120 + light * 0.5, 66 + light * 0.56, 36 + light * 0.58];
+    else if (name === "tree" && g >= r * 0.85 && (light < 107 || g > r))
+      color = [14 + light * 0.36, 63 + light * 0.55, 48 + light * 0.35];
+    else if (name === "tree" && g > r * 0.46)
+      color = [255, 155 + light * 0.26, 60 + light * 0.29];
+    else if (r > g * 1.48 && name !== "beard")
+      color = [167 + r * 0.3, 14 + g * 0.54, 33 + b * 0.48];
+    else if (light < 100 && name === "snowman") color = [54, 46, 48];
+    else color = [166 + light * 0.37, 154 + light * 0.39, 143 + light * 0.42];
+    for (let k = 0; k < 3; k++)
+      pixels[i + k] = color[k] * 0.84 + pixels[i + k] * 0.16;
+  }
+  ctx.putImageData(original, 0, 0);
+  if (name === "beard") {
+    ctx.scale(w / 512, h / 512);
+    ctx.globalCompositeOperation = "destination-out";
+    ctx.filter = "blur(5px)";
+    ctx.beginPath();
+    ctx.moveTo(140, 133);
+    ctx.bezierCurveTo(170, 126, 208, 111, 256, 114);
+    ctx.bezierCurveTo(304, 111, 342, 126, 372, 133);
+    ctx.bezierCurveTo(338, 223, 174, 223, 140, 133);
+    ctx.fill();
+  }
+  return layer;
 }
+
+function load(name) {
+  const image = new Image();
+  image.src = "./" + name + ".webp";
+  return image.decode().then(() => stylize(image, name));
+}
+for (const piece of Object.values(pieces))
+  load(piece.name).then((layer) => (piece.layer = layer));
+let cake;
+load("cake").then((layer) => (cake = layer));
 export function costume(c, id, preview) {
-  const {
-    cell,
-    anchor: [x, y],
-    width,
-    preview: size,
-  } = pieces[id];
-  if (preview) {
-    draw(c, cell, -size / 2, -size / 2, size, size);
+  const { layer, bounds, preview: width } = pieces[id];
+  if (!layer) return;
+  if (id === 7) {
+    // Attach to each temple independently. Nothing spans the forehead.
+    if (preview) c.translate(0, 108);
+    for (const side of [-1, 1]) {
+      c.save();
+      c.scale(side, 1);
+      c.drawImage(layer, ...bounds);
+      c.restore();
+    }
     return;
   }
-  const height = id === 8 ? width * 1.12 : width;
-  draw(c, cell, (-x * width) / 512, (-y * height) / 512, width, height);
+  if (preview) {
+    const height = (width * layer.height) / layer.width;
+    c.drawImage(layer, -width / 2, -height / 2, width, height);
+  } else {
+    if (id === 0) c.rotate(-0.09);
+    c.drawImage(layer, ...bounds);
+  }
 }
 export function shortcake(c) {
-  draw(c, 4, -256, -256, 512, 512);
+  if (cake) c.drawImage(cake, -256, -190, 512, 440);
 }
