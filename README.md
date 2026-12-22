@@ -68,3 +68,27 @@ npm run preview
 ```
 
 The preview command serves the built app locally. Each push to `main` builds the app and publishes `dist/` to GitHub Pages over HTTPS.
+
+## Hosting and domains
+
+[GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) is free for public repositories on GitHub Free. Each account can have one personal site and each repository can have one project site. This app is a project site at `https://minhe8564.github.io/christmas-photobooth/`.
+
+### Connect a custom domain (optional)
+
+You can keep the free hosting and pay only for domain registration and renewal.
+
+1. Search for a name such as `christmas-photobooth.com` at a domain registrar. Check availability and renewal pricing before registering it.
+2. In your GitHub account, open **Settings → Pages → Add a domain**. Add the requested TXT record at your DNS provider, then [verify ownership](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/verifying-your-custom-domain-for-github-pages). Keep the TXT record.
+3. In the repository, open **Settings → Pages → Custom domain**. Enter the registered domain without a protocol or path and save it.
+4. At your DNS provider, add the four root records below. Add the last record if you also want `www` to work.
+5. Once GitHub issues the certificate, enable **Enforce HTTPS** so visitors can use the camera and microphone. This option can take up to 24 hours to appear.
+
+| Type | Host | Target |
+| --- | --- | --- |
+| A | `@` | `185.199.108.153` |
+| A | `@` | `185.199.109.153` |
+| A | `@` | `185.199.110.153` |
+| A | `@` | `185.199.111.153` |
+| CNAME | `www` | `minhe8564.github.io` |
+
+For a fork, replace `minhe8564` with the repository owner's GitHub username. See [GitHub's custom domain guide](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site) for current DNS settings.
