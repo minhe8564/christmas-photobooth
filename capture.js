@@ -1,0 +1,152 @@
+// Capture the same canvas the user sees, without labels or controls.
+export function createCapture({
+  tiles,
+  getCurrent,
+  isGrid,
+  album,
+  gallery,
+  message,
+  cancel,
+}) {
+  const snap = document.querySelector("#snap");
+  const modes = [...document.querySelectorAll(".modes button")];
+  let mode, recorder, interval;
+  const current = () => tiles[getCurrent()].c.canvas;
+  function select(button) {
+    mode = button.id;
+    modes.forEach((b) => {
+      b.classList.toggle("active", b === button);
+      b.setAttribute("aria-pressed", b === button);
+    });
+    snap.classList.toggle("video", mode === "movie");
+    snap.title = button.title + " (스페이스)";
+  }
+  modes.forEach(
+    (b) =>
+      (b.onclick = () => {
+        cancel();
+        select(b);
+      }),
+  );
+  select(modes[1]);
+  function update() {
+    const first = gallery.querySelector("img,video");
+    album.hidden = !first;
+    album.style.backgroundImage =
+      first?.tagName === "IMG" ? "url(" + first.src + ")" : "";
+    album.textContent = first?.tagName === "VIDEO" ? "▶" : "";
+    if (!first) gallery.closest("dialog").close();
+  }
+  function save(blob, video = false) {
+    if (!blob) return message("저장에 실패했습니다.");
+    const item = document.createElement("div");
+    item.style.display = "block";
+    const media = document.createElement(video ? "video" : "img");
+    media.src = URL.createObjectURL(blob);
+    if (video) media.controls = true;
+    const controls = document.createElement("div");
+    const link = document.createElement("a");
+    link.href = media.src;
+    link.download =
+      "Christmas-" +
+      Date.now() +
+      "." +
+      (video ? (blob.type.includes("mp4") ? "mp4" : "webm") : "jpg");
+    link.textContent = video ? "동영상 저장" : "사진 저장";
+    const remove = document.createElement("button");
+    remove.textContent = "삭제";
+    remove.onclick = () => {
+      URL.revokeObjectURL(media.src);
+      item.remove();
+      update();
+    };
+    controls.append(link, remove);
+    item.append(media, controls);
+    gallery.prepend(item);
+    update();
+  }
+  function take() {
+    const canvas = current();
+    if (mode === "movie") {
+      if (!canvas.captureStream || !window.MediaRecorder)
+        return message("이 브라우저에서는 동영상 녹화를 지원하지 않습니다.");
+      const stream = canvas.captureStream(30);
+      const chunks = [];
+      try {
+        recorder = new MediaRecorder(stream);
+        recorder.ondataavailable = (e) => chunks.push(e.data);
+        recorder.onstop = () => {
+          stream.getTracks().forEach((t) => t.stop());
+          save(new Blob(chunks, { type: recorder.mimeType }), true);
+          recorder = null;
+          snap.classList.remove("recording");
+          modes.forEach((b) => (b.disabled = false));
+          select(modes[2]);
+        };
+        recorder.start();
+        modes.forEach((b) => (b.disabled = true));
+        snap.classList.add("recording");
+        snap.title = "녹화 중지";
+      } catch {
+        stream.getTracks().forEach((t) => t.stop());
+        recorder = null;
+        message("녹화를 시작할 수 없습니다.");
+      }
+      return;
+    }
+    const count = mode === "four" ? 2 : isGrid() ? 3 : 1;
+    const result = document.createElement("canvas");
+    const { width, height } = canvas;
+    result.width = width * count + 4 * (count - 1);
+    result.height = height * count + 4 * (count - 1);
+    const ctx = result.getContext("2d");
+    const flash = () =>
+      document
+        .querySelector("section")
+        .animate([{ opacity: 0.1 }, { opacity: 1 }], { duration: 180 });
+    let i = 0;
+    function frame() {
+      const source = count === 3 ? tiles[i].c.canvas : canvas;
+      ctx.drawImage(
+        source,
+        (i % count) * (width + 4),
+        Math.floor(i / count) * (height + 4),
+        width,
+        height,
+      );
+      i++;
+      if (count === 2) flash();
+      if (i === count * count) {
+        clearInterval(interval);
+        interval = null;
+        result.toBlob((blob) => save(blob), "image/jpeg", 0.94);
+      }
+    }
+    if (count === 2) {
+      interval = setInterval(frame, 950);
+      frame();
+    } else {
+      while (i < count * count) frame();
+      flash();
+    }
+  }
+  function stop() {
+    if (recorder) {
+      if (recorder.state !== "inactive") recorder.stop();
+      return true;
+    }
+    if (interval) {
+      clearInterval(interval);
+      interval = null;
+      return true;
+    }
+    return false;
+  }
+  return {
+    take,
+    stop,
+    get mode() {
+      return mode;
+    },
+  };
+}

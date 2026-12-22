@@ -1,3 +1,4 @@
+import { createCapture } from "./capture";
 import { decorate } from "./effects";
 import wasmLoaderPath from "@mediapipe/tasks-vision/vision_wasm_internal.js?url";
 import wasmBinaryPath from "@mediapipe/tasks-vision/vision_wasm_internal.wasm?url";
@@ -56,16 +57,14 @@ function show(grid, index = current) {
   all = grid;
   stage.classList.toggle("one", !all);
   tiles.forEach(({ button }, i) => (button.hidden = !all && i !== current));
-  $("#grid").classList.toggle("active", all);
-  $("#single").classList.toggle("active", !all);
+  $("#effects").setAttribute("aria-pressed", all);
   $("#effects").classList.toggle("active", all);
   $("#cake").hidden = all || current !== 5;
   stopMic();
   setLit(true);
 }
 $("#effects").onclick = () => show(!all);
-$("#grid").onclick = () => show(true);
-$("#single").onclick = () => show(false);
+
 function setLit(value) {
   lit = value;
   $("#flame").textContent = lit ? "촛불 끄기" : "다시 켜기";
@@ -77,7 +76,7 @@ function toggle() {
 $("#flame").onclick = toggle;
 function stopMic() {
   clearInterval(monitor);
-  audio?.stream.getTracks().forEach((track) => track.stop());
+  audio?.stream?.getTracks().forEach((track) => track.stop());
   audio?.context.close();
   audio = null;
   $("#mic").textContent = "마이크로 불기";
@@ -261,7 +260,17 @@ function loop(now) {
   if (now - lastStatic > 120) lastStatic = now;
 }
 let lastStatic = -Infinity;
+const capture = createCapture({
+  tiles,
+  getCurrent: () => current,
+  isGrid: () => all,
+  album,
+  gallery,
+  message,
+  cancel,
+});
 function cancel() {
+  capture.stop();
   clearInterval(countdown);
   clearTimeout(timer);
   countdown = null;
@@ -270,6 +279,8 @@ function cancel() {
 }
 function shoot() {
   if (countdown) return cancel();
+  if (capture.stop()) return;
+  if (all && capture.mode !== "single") show(false);
 
   cancel();
   let n = 3;
@@ -282,43 +293,8 @@ function shoot() {
     }
     cancel();
     const now = performance.now();
-    let picture = tiles[current].c.canvas;
-    if (all) {
-      picture = document.createElement("canvas");
-      const first = tiles[0].c.canvas;
-      picture.width = first.width * 3 + 12;
-      picture.height = first.height * 3 + 12;
-      const ctx = picture.getContext("2d");
-      ctx.fillRect(0, 0, picture.width, picture.height);
-      tiles.forEach(({ c }, i) => {
-        render(c, i, now);
-        ctx.drawImage(
-          c.canvas,
-          (i % 3) * (first.width + 6),
-          Math.floor(i / 3) * (first.height + 6),
-        );
-      });
-    } else render(tiles[current].c, current, now, true);
-    const url = picture.toDataURL("image/jpeg", 0.94);
-    stage.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260 });
-    album.style.backgroundImage = "url(" + url + ")";
-    album.firstElementChild.toggleAttribute("hidden", true);
-    const item = document.createElement("section-photo");
-    item.innerHTML =
-      "<img><div><a download>사진 저장</a><button>삭제</button></div>";
-    item.querySelector("img").src = url;
-    const link = item.querySelector("a");
-    link.href = url;
-    link.download = "Christmas-" + Date.now() + ".jpg";
-    item.querySelector("button").onclick = () => {
-      item.remove();
-      const first = gallery.querySelector("img");
-      album.style.backgroundImage = first ? "url(" + first.src + ")" : "";
-      album.firstElementChild.toggleAttribute("hidden", !!first);
-      if (!first) $("dialog").close();
-    };
-    gallery.prepend(item);
-    message("촬영 완료 · 오른쪽 아래 사진을 눌러 저장하세요");
+    if (!all) render(tiles[current].c, current, now, capture.mode !== "movie");
+    capture.take();
   }, 1000);
 }
 $("#snap").onclick = shoot;
@@ -328,6 +304,8 @@ album.onclick = () => {
   $("dialog").showModal();
   $("dialog").scrollTop = 0;
 };
+$("dialog").onclose = () =>
+  gallery.querySelectorAll("video").forEach((v) => v.pause());
 $("#close").onclick = () => $("dialog").close();
 window.onkeydown = (e) => {
   if ($("dialog").open || e.repeat) return;
