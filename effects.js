@@ -10,7 +10,8 @@ function glow(c, x, y, r, color) {
 function nose(c, preview) {
   c.save();
   // Tint the tip while letting the camera supply the highlights and shadows.
-  c.scale(1, 0.79);
+  const size = 1.15;
+  c.scale(size, size * 0.79);
   const tint = c.createRadialGradient(0, 0, 0, 0, 0, 10);
   tint.addColorStop(0, "#b41824b0");
   tint.addColorStop(0.4, "#b20e1e94");
