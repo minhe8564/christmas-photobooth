@@ -2,7 +2,7 @@
 
 Preview nine Christmas effects side by side, then capture a single photo, a collage, or a silent video. This browser app has a Korean interface inspired by Photo Booth on macOS.
 
-[Open Christmas Photo Booth](https://minhe8564.github.io/christmas-photobooth/)
+**Open the photo booth** · [AWS Amplify](https://christmas-photobooth.amplify.app/) · [GitHub Pages](https://minhe8564.github.io/christmas-photobooth/)
 
 ## Quick start
 
@@ -67,13 +67,20 @@ npm run build
 npm run preview
 ```
 
-The preview command serves the built app locally. Each push to `main` builds the app and publishes `dist/` to GitHub Pages over HTTPS.
+The preview command serves the built app locally.
 
 ## Hosting and domains
 
-[GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) is free for public repositories on GitHub Free. Each account can have one personal site and each repository can have one project site. This app is a project site at `https://minhe8564.github.io/christmas-photobooth/`.
+Both sites serve the app over HTTPS. They update independently.
 
-### Connect a custom domain (optional)
+| Live site | How to publish updates |
+| --- | --- |
+| [AWS Amplify](https://christmas-photobooth.amplify.app/) | **Manual.** Run `npm run build`, then zip the contents of `dist/` so `index.html` is at the archive root. Upload the ZIP to the `production` environment of `christmas-photobooth` in Sydney (`ap-southeast-2`). |
+| [GitHub Pages](https://minhe8564.github.io/christmas-photobooth/) | **Automatic.** Push to `main`. The [GitHub Actions workflow](.github/workflows/pages.yml) builds and publishes `dist/`. |
+
+[GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) is free for public repositories on GitHub Free. Each account can have one personal site and each repository can have one project site.
+
+### Connect a custom domain to GitHub Pages (optional)
 
 You can keep the free hosting and pay only for domain registration and renewal.
 
